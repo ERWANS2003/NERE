@@ -7,8 +7,8 @@
     Lance chaque nuit par la tache planifiee "Backup ITSM Nere Mining" (compte SYSTEM).
     - pg_dump au format custom (restaurable avec pg_restore), mot de passe lu
       dans le .env et passe par PGPASSWORD (jamais sur la ligne de commande) ;
-    - archive intranet_AAAAMMJJ_HHmmss.zip dans -Destination ;
-    - suppression des archives intranet_*.zip de plus de -Jours jours ;
+    - archive <Prefixe>_AAAAMMJJ_HHmmss.zip dans -Destination ;
+    - suppression des archives <Prefixe>_*.zip de plus de -Jours jours ;
     - dossier de destination reserve aux administrateurs et a SYSTEM (le .env
       contient des secrets) ;
     - etat ecrit dans storage\app\sauvegarde-statut.json, affiche sur la page
@@ -16,19 +16,21 @@
     - avec -Copie (ex. partage reseau \\serveur\sauvegardes\intranet), l'archive
       y est aussi copiee, avec la meme duree de conservation : une panne du
       disque du serveur ne fait alors pas tout perdre.
+    Le meme script sauvegarde le site web (serveur OUA-NM-WEBSITE, -Prefixe site).
     Restauration : voir docs/SAUVEGARDE.md.
 #>
 param(
     [string]$App = 'C:\inetpub\wwwroot\itsm-nere-mining',
     [string]$Destination = 'C:\Backups\ITSM',
     [string]$Copie = '',
-    [int]$Jours = 14
+    [int]$Jours = 14,
+    [string]$Prefixe = 'intranet'
 )
 
 $ErrorActionPreference = 'Stop'
 $statut = Join-Path $App 'storage\app\sauvegarde-statut.json'
 $horodatage = Get-Date -Format 'yyyyMMdd_HHmmss'
-$travail = Join-Path $env:TEMP "intranet-sauvegarde-$horodatage"
+$travail = Join-Path $env:TEMP "$Prefixe-sauvegarde-$horodatage"
 
 function Ecrire-Statut([hashtable]$Etat) {
     $Etat.date = (Get-Date).ToString('o')
@@ -59,17 +61,18 @@ try {
     Copy-Item $fichiers (Join-Path $travail 'storage-app') -Recurse
     Remove-Item (Join-Path $travail 'storage-app\sauvegarde-statut.json') -ErrorAction SilentlyContinue
 
-    $archive = Join-Path $Destination "intranet_$horodatage.zip"
+    $archive = Join-Path $Destination "${Prefixe}_$horodatage.zip"
     Compress-Archive -Path (Join-Path $travail '*') -DestinationPath $archive
 
     $dossiers = @($Destination)
     if ($Copie) {
-        if (-not (Test-Path $Copie)) { New-Item -ItemType Directory -Path $Copie | Out-Null }
-        Copy-Item $archive $Copie
+        # Le dossier de copie doit exister. Pas de Test-Path ni de creation : sur la racine
+        # d'un partage masque (\\serveur\partage$), Test-Path renvoie False et la creation echoue.
+        Copy-Item -LiteralPath $archive -Destination (Join-Path $Copie (Split-Path $archive -Leaf))
         $dossiers += $Copie
     }
     foreach ($dossier in $dossiers) {
-        Get-ChildItem $dossier -Filter 'intranet_*.zip' |
+        Get-ChildItem -LiteralPath $dossier -Filter "${Prefixe}_*.zip" |
             Where-Object LastWriteTime -lt (Get-Date).AddDays(-$Jours) |
             Remove-Item
     }
@@ -78,7 +81,7 @@ try {
         ok = $true
         fichier = $archive
         taille_mo = [math]::Round((Get-Item $archive).Length / 1MB, 1)
-        nombre = @(Get-ChildItem $Destination -Filter 'intranet_*.zip').Count
+        nombre = @(Get-ChildItem $Destination -Filter "${Prefixe}_*.zip").Count
         copie = $Copie
     }
     "Sauvegarde OK : $archive"
