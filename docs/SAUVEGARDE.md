@@ -39,6 +39,43 @@ par SYSTEM sur le réseau) doit avoir le droit d'écriture sur ce partage.
 La même durée de conservation (14 jours) s'applique à la copie. La page Santé indique
 si une copie est configurée.
 
+### Copie croisée intranet / site web (partages prêts, copie pas encore active)
+
+Les deux serveurs doivent se garder mutuellement une copie de leurs sauvegardes. Les
+partages sont créés, mais le 30/11/2026 l'accès réseau du compte SYSTEM (compte
+ordinateur) d'un serveur à l'autre est refusé par Active Directory : « The target
+account name is incorrect » de l'intranet vers le site, « The user name or password is
+incorrect » du site vers l'intranet. Il faut d'abord corriger les comptes ordinateurs
+`OUA-NM-INTRANET$` et `OUA-NM-WEBSITE$` (SPN `cifs/...` en double ou mot de passe
+machine désynchronisé, à vérifier par l'administrateur AD), puis ajouter `-Copie` aux
+deux tâches :
+
+| Sauvegarde | Archive locale | Copie sur l'autre serveur |
+| --- | --- | --- |
+| Intranet (`OUA-NM-INTRANET`) | `C:\Backups\ITSM` | `\\OUA-NM-WEBSITE.neremining.com\SauvegardesIntranet$` (`C:\Backups\Copie-Intranet`) |
+| Site web (`OUA-NM-WEBSITE`) | `C:\Backups\Site` | `\\OUA-NM-INTRANET.neremining.com\SauvegardesSite$` (`C:\Backups\Copie-Site`) |
+
+Chaque partage (masqué, `$`) n'accorde l'écriture qu'au compte ordinateur de l'autre
+serveur ; le dossier est réservé aux administrateurs et à SYSTEM.
+
+## Sauvegarde du site web
+
+Sur `OUA-NM-WEBSITE` (192.168.10.202), la tâche **Backup Site Nere Mining** (SYSTEM,
+chaque nuit à 2 h 30) lance `C:\Scripts\Sauvegarde\Sauvegarder-Site.ps1`, copie de
+`scripts\sauvegarde\Sauvegarder-Intranet.ps1` avec :
+
+```
+-App "C:\inetpub\wwwroot\nere_website" -Destination "C:\Backups\Site" -Prefixe site
+```
+
+(plus `-Copie "\\OUA-NM-INTRANET.neremining.com\SauvegardesSite$"` une fois la copie croisée réparée).
+
+L'archive `site_AAAAMMJJ_HHmmss.zip` contient la base `nere_website_db`, `storage\app`
+(images et documents du site) et le `.env`. Son état est écrit dans
+`C:\inetpub\wwwroot\nere_website\storage\app\sauvegarde-statut.json`. La restauration suit
+les mêmes étapes que ci-dessous, avec le dossier et la base du site. Après une modification
+de `Sauvegarder-Intranet.ps1`, recopiez-le sur le serveur web.
+
 ## Restauration
 
 Sur le serveur, en administrateur. L'opération remplace les données actuelles.
