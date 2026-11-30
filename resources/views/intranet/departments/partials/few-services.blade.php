@@ -21,9 +21,7 @@
                 <span class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-nere-50 transition group-hover:scale-110" aria-hidden="true"></span>
                 <div class="relative flex flex-col gap-5 sm:flex-row sm:items-start">
                     <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-nere-600 text-white shadow-md shadow-nere-600/20">
-                        <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                        </svg>
+                        <x-icone nom="clipboard-list" class="h-8 w-8" />
                     </span>
                     <div class="min-w-0 flex-1">
                         <p class="text-xs font-bold uppercase tracking-[0.14em] text-nere-700">{{ $services->count() === 1 ? 'Le service du département' : 'Service' }}</p>
@@ -34,7 +32,7 @@
                         @if($actif)
                             <span class="mt-5 inline-flex items-center gap-2 rounded-xl bg-nere-700 px-5 py-3 text-sm font-semibold text-white transition group-hover:bg-nere-800">
                                 Ouvrir le service
-                                <svg class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                <x-icone nom="chevron-right" class="h-4 w-4 transition-transform group-hover:translate-x-1" />
                             </span>
                         @else
                             <span class="mt-5 inline-block rounded bg-graphite-100 px-2 py-0.5 text-xs font-medium text-graphite-600">Accès à configurer</span>
@@ -63,7 +61,7 @@
             </ol>
             <a href="{{ $suiviUrl }}" class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-nere-700 hover:text-nere-900">
                 {{ $department->code === 'IT' ? 'Suivre mes tickets' : 'Suivre mes demandes' }}
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                <x-icone nom="chevron-right" class="h-4 w-4" />
             </a>
         </section>
     </div>
@@ -86,13 +84,13 @@
             @endif
             <dl class="mt-4 space-y-2 text-sm">
                 @if($department->phone)
-                    <div class="flex items-center gap-2"><dt class="sr-only">Téléphone</dt><svg class="h-4 w-4 text-graphite-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg><dd><a href="tel:{{ $department->phone }}" class="text-graphite-800 hover:text-nere-700">{{ $department->phone }}</a></dd></div>
+                    <div class="flex items-center gap-2"><dt class="sr-only">Téléphone</dt><x-icone nom="phone" class="h-4 w-4 text-graphite-400" /><dd><a href="tel:{{ $department->phone }}" class="text-graphite-800 hover:text-nere-700">{{ $department->phone }}</a></dd></div>
                 @endif
                 @if($department->email)
-                    <div class="flex items-center gap-2"><dt class="sr-only">E-mail</dt><svg class="h-4 w-4 text-graphite-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg><dd class="min-w-0 truncate"><a href="mailto:{{ $department->email }}" class="text-graphite-800 hover:text-nere-700">{{ $department->email }}</a></dd></div>
+                    <div class="flex items-center gap-2"><dt class="sr-only">E-mail</dt><x-icone nom="mail" class="h-4 w-4 text-graphite-400" /><dd class="min-w-0 truncate"><a href="mailto:{{ $department->email }}" class="text-graphite-800 hover:text-nere-700">{{ $department->email }}</a></dd></div>
                 @endif
                 @if($department->location)
-                    <div class="flex items-center gap-2"><dt class="sr-only">Lieu</dt><svg class="h-4 w-4 text-graphite-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg><dd class="text-graphite-800">{{ $department->location }}</dd></div>
+                    <div class="flex items-center gap-2"><dt class="sr-only">Lieu</dt><x-icone nom="map-pin" class="h-4 w-4 text-graphite-400" /><dd class="text-graphite-800">{{ $department->location }}</dd></div>
                 @endif
             </dl>
             @if($responsables->isEmpty() && ! $department->phone && ! $department->email && ! $department->location)

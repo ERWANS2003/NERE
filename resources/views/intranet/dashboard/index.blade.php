@@ -47,9 +47,7 @@
             <a href="{{ route('menu.registration.show', $menuCampaign->link_token) }}"
                class="group flex items-center gap-4 rounded-xl border border-or-300 bg-linear-to-br from-white to-or-50 p-4 transition hover:-translate-y-0.5 hover:border-nere-400 hover:shadow-md focus-visible:ring-2 focus-visible:ring-nere-600">
                 <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-or-400 text-graphite-900 shadow-sm">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zm3 10h3m-3 3h6"/>
-                    </svg>
+                    <x-icone nom="calendar-days" class="h-5 w-5" />
                 </span>
                 <span class="min-w-0">
                     <span class="block truncate font-semibold text-graphite-900 group-hover:text-nere-700">{{ $menuCampaign->title }}</span>
@@ -80,17 +78,13 @@
                class="group flex items-center gap-4 rounded-xl border border-nere-200 bg-linear-to-br from-white to-nere-50 p-4 transition hover:-translate-y-0.5 hover:border-nere-400 hover:shadow-md focus-visible:ring-2 focus-visible:ring-nere-600"
                aria-label="Gestion du menu du personnel : préparer les semaines et exporter les commandes">
                 <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-nere-600 text-white shadow-sm transition group-hover:bg-nere-700">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zm3 10h3m-3 3h6"/>
-                    </svg>
+                    <x-icone nom="calendar-days" class="h-5 w-5" />
                 </span>
                 <span>
                     <span class="block font-semibold text-graphite-900 group-hover:text-nere-700">Menu du personnel</span>
                     <span class="mt-0.5 block text-xs text-graphite-600">Gérer les semaines et les commandes</span>
                 </span>
-                <svg class="ml-auto h-4 w-4 shrink-0 text-graphite-400 transition group-hover:translate-x-1 group-hover:text-nere-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                </svg>
+                <x-icone nom="chevron-right" class="ml-auto h-4 w-4 shrink-0 text-graphite-400 transition group-hover:translate-x-1 group-hover:text-nere-600" />
             </a>
             @endif
 
@@ -99,9 +93,7 @@
                class="group flex items-center gap-4 rounded-xl border border-graphite-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-nere-300 hover:shadow-md focus-visible:ring-2 focus-visible:ring-nere-600"
                aria-label="Faire une demande : consulter les formulaires de service">
                 <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-nere-50 text-nere-700">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414A1 1 0 0119 5.707V19a2 2 0 01-2 2z"/>
-                    </svg>
+                    <x-icone nom="file-text" class="h-5 w-5" />
                 </span>
                 <span>
                     <span class="block font-semibold text-graphite-900 group-hover:text-nere-700">Nouvelle demande</span>
@@ -115,9 +107,7 @@
                class="group flex items-center gap-4 rounded-xl border border-graphite-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-nere-300 hover:shadow-md focus-visible:ring-2 focus-visible:ring-nere-600"
                aria-label="Signaler un problème informatique : créer un ticket">
                 <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-or-100 text-graphite-800">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                    </svg>
+                    <x-icone nom="monitor" class="h-5 w-5" />
                 </span>
                 <span>
                     <span class="block font-semibold text-graphite-900 group-hover:text-nere-700">Signaler un problème</span>
@@ -130,9 +120,7 @@
                class="group flex items-center gap-4 rounded-xl border border-graphite-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-nere-300 hover:shadow-md focus-visible:ring-2 focus-visible:ring-nere-600"
                aria-label="Suivre mes demandes : voir leur statut">
                 <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
-                    </svg>
+                    <x-icone nom="clipboard-list" class="h-5 w-5" />
                 </span>
                 <span>
                     <span class="block font-semibold text-graphite-900 group-hover:text-nere-700">Suivre mes demandes</span>
@@ -145,9 +133,7 @@
                class="group flex items-center gap-4 rounded-xl border border-graphite-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-nere-300 hover:shadow-md focus-visible:ring-2 focus-visible:ring-nere-600"
                aria-label="Trouver une solution dans la base de connaissances">
                 <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-nere-50 text-nere-700">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5 5.754 5 4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18c1.746 0 3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                    </svg>
+                    <x-icone nom="book-open" class="h-5 w-5" />
                 </span>
                 <span>
                     <span class="block font-semibold text-graphite-900 group-hover:text-nere-700">Trouver une solution</span>
@@ -160,9 +146,7 @@
                class="group flex items-center gap-4 rounded-xl border border-graphite-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-nere-300 hover:shadow-md focus-visible:ring-2 focus-visible:ring-nere-600"
                aria-label="Consulter l’agenda : voir les événements et jours fériés">
                 <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-700">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </svg>
+                    <x-icone nom="calendar" class="h-5 w-5" />
                 </span>
                 <span>
                     <span class="block font-semibold text-graphite-900 group-hover:text-nere-700">Consulter l’agenda</span>
@@ -175,9 +159,7 @@
                    class="group flex items-center gap-4 rounded-xl border border-amber-200 bg-amber-50 p-4 transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md focus-visible:ring-2 focus-visible:ring-amber-600 sm:col-span-2 xl:col-span-4"
                    aria-label="Traiter les demandes de service de mes départements">
                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-amber-800">
-                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h16v4H4zM4 12h10v4H4zM18 12v8m-4-4h8"/>
-                        </svg>
+                        <x-icone nom="list-checks" class="h-5 w-5" />
                     </span>
                     <span>
                         <span class="block font-semibold text-graphite-900 group-hover:text-amber-900">Traiter les demandes du département</span>
@@ -196,9 +178,7 @@
         <div class="bg-white rounded-lg border border-graphite-200 p-5">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 bg-nere-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <svg class="w-5 h-5 text-nere-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                    </svg>
+                    <x-icone nom="building-2" class="w-5 h-5 text-nere-600" />
                 </div>
                 <div>
                     <div class="text-2xl font-bold text-graphite-900">{{ $stats['departments'] }}</div>
@@ -210,9 +190,7 @@
         <div class="bg-white rounded-lg border border-graphite-200 p-5">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 bg-or-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <svg class="w-5 h-5 text-or-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-                    </svg>
+                    <x-icone nom="users" class="w-5 h-5 text-or-600" />
                 </div>
                 <div>
                     <div class="text-2xl font-bold text-graphite-900">{{ $stats['users'] }}</div>
@@ -225,9 +203,7 @@
         <div class="bg-white rounded-lg border border-graphite-200 p-5">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 bg-graphite-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <svg class="w-5 h-5 text-graphite-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </svg>
+                    <x-icone nom="calendar" class="w-5 h-5 text-graphite-600" />
                 </div>
                 <div>
                     <div class="text-2xl font-bold text-graphite-900">{{ $stats['events'] }}</div>
@@ -239,9 +215,7 @@
         <div class="bg-white rounded-lg border border-graphite-200 p-5">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 bg-nere-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <svg class="w-5 h-5 text-nere-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                    </svg>
+                    <x-icone nom="file-text" class="w-5 h-5 text-nere-600" />
                 </div>
                 <div>
                     <div class="text-2xl font-bold text-graphite-900">{{ $stats['submissions'] }}</div>
@@ -296,9 +270,7 @@
                                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                                 @else
                                     <div class="w-full h-full flex items-center justify-center">
-                                        <svg class="w-10 h-10 text-graphite-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                                        </svg>
+                                        <x-icone nom="building-2" class="w-10 h-10 text-graphite-300" />
                                     </div>
                                 @endif
                                 {{-- Tag jaune/or --}}
@@ -313,9 +285,7 @@
                                     <h3 class="min-w-0 font-bold leading-snug text-graphite-900 group-hover:text-nere-600 transition">
                                         {{ $department->name }}
                                     </h3>
-                                    <svg class="w-5 h-5 text-graphite-400 group-hover:text-nere-600 group-hover:translate-x-1 transition-all flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                                    </svg>
+                                    <x-icone nom="chevron-right" class="w-5 h-5 text-graphite-400 group-hover:text-nere-600 group-hover:translate-x-1 transition-all flex-shrink-0" />
                                 </div>
                                 <p class="text-xs text-graphite-500 mt-1">
                                     {{ $department->services_count }} service(s)
@@ -377,9 +347,7 @@
                         </div>
                     @else
                         <div class="p-10 text-center">
-                            <svg class="w-12 h-12 text-graphite-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                            </svg>
+                            <x-icone nom="file-text" class="w-12 h-12 text-graphite-300 mx-auto mb-3" />
                             <p class="text-graphite-600 mb-1">Aucune demande récente pour le moment</p>
                             <a href="{{ route('intranet.forms.index') }}" class="text-sm text-nere-600 hover:text-nere-700 font-medium">
                                 Faire une nouvelle demande →
@@ -462,25 +430,19 @@
                 <div class="space-y-2">
                     <a href="{{ route('intranet.forms.index') }}" class="flex items-center gap-3 p-2.5 hover:bg-graphite-50 rounded-lg transition">
                         <div class="w-8 h-8 bg-nere-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                            <svg class="w-4 h-4 text-nere-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                            </svg>
+                            <x-icone nom="plus" class="w-4 h-4 text-nere-600" />
                         </div>
                         <span class="text-sm font-medium text-graphite-700">Nouvelle demande</span>
                     </a>
                     <a href="{{ route('intranet.directory') }}" class="flex items-center gap-3 p-2.5 hover:bg-graphite-50 rounded-lg transition">
                         <div class="w-8 h-8 bg-or-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                            <svg class="w-4 h-4 text-or-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
+                            <x-icone nom="users" class="w-4 h-4 text-or-600" />
                         </div>
                         <span class="text-sm font-medium text-graphite-700">Annuaire</span>
                     </a>
                     <a href="{{ route('intranet.resources') }}" class="flex items-center gap-3 p-2.5 hover:bg-graphite-50 rounded-lg transition">
                         <div class="w-8 h-8 bg-graphite-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                            <svg class="w-4 h-4 text-graphite-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                            </svg>
+                            <x-icone nom="file-text" class="w-4 h-4 text-graphite-600" />
                         </div>
                         <span class="text-sm font-medium text-graphite-700">Ressources</span>
                     </a>

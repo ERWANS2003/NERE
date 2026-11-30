@@ -123,9 +123,7 @@
                                   :style="`background-color: ${selected.color}; color: ${selected.textColor}`"
                                   x-text="selected.typeLabel"></span>
                             <button type="button" @click="close()" class="p-1 -m-1 rounded text-graphite-500 hover:bg-graphite-100" aria-label="Fermer">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                                </svg>
+                                <x-icone nom="x" class="w-5 h-5" />
                             </button>
                         </div>
 

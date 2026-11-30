@@ -5,7 +5,7 @@
 @section('content')
     <div class="mb-6">
         <a href="{{ route('menu.manager.campaigns') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-graphite-600 transition hover:text-nere-700">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m7 7l-7-7 7-7"/></svg>
+            <x-icone nom="arrow-left" class="h-4 w-4" />
             Retour aux semaines
         </a>
         <div class="mt-5 max-w-2xl">
@@ -106,7 +106,7 @@
             <div class="flex w-full gap-3 sm:w-auto">
                 <a href="{{ route('menu.manager.campaigns') }}" class="bouton-secondaire flex-1 sm:flex-none">Annuler</a>
                 <button class="bouton-primaire flex-1 sm:flex-none">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                    <x-icone nom="check" class="h-4 w-4" />
                     Enregistrer la semaine
                 </button>
             </div>

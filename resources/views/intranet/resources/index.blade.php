@@ -22,9 +22,7 @@
         </div>
         @can('create', App\Models\Resource::class)
             <a href="{{ route('intranet.resources.create') }}" class="bouton-primaire flex-shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                </svg>
+                <x-icone nom="plus" class="w-5 h-5" />
                 Ajouter une ressource
             </a>
         @endcan
@@ -58,9 +56,7 @@
                     <li class="pt-1 mt-1 border-t border-graphite-100">
                         <a href="{{ route('intranet.resources', ['favorites' => 1]) }}"
                            class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition {{ $filters['favorites'] ? 'bg-or-50 text-or-800 font-medium' : 'text-graphite-700 hover:bg-graphite-50' }}">
-                            <svg class="w-4 h-4" fill="{{ $filters['favorites'] ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
-                            </svg>
+                            <x-icone nom="star" class="w-4 h-4" />
                             Mes favoris
                         </a>
                     </li>
@@ -153,9 +149,7 @@
 
             @if($resources->isEmpty())
                 <div class="bg-white rounded-lg border border-graphite-200 p-12 text-center">
-                    <svg class="w-16 h-16 text-graphite-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                    </svg>
+                    <x-icone nom="file-text" class="w-16 h-16 text-graphite-300 mx-auto mb-4" />
                     <p class="text-graphite-600">Aucune ressource ne correspond à votre recherche</p>
                 </div>
             @else
@@ -167,9 +161,7 @@
 
                                 <!-- Icône type -->
                                 <div class="flex-shrink-0 w-12 h-12 rounded-lg flex items-center justify-center {{ $style['bg'] }}">
-                                    <svg class="w-6 h-6 {{ $style['text'] }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                                    </svg>
+                                    <x-icone nom="file" class="w-6 h-6 {{ $style['text'] }}" />
                                 </div>
 
                                 <div class="flex-1 min-w-0">
@@ -185,9 +177,7 @@
                                             <button type="submit" class="text-graphite-300 hover:text-or-500 transition {{ $estFavori ? 'text-or-500' : '' }}"
                                                     title="{{ $estFavori ? 'Retirer des favoris' : 'Ajouter aux favoris' }}"
                                                     aria-label="{{ $estFavori ? 'Retirer des favoris' : 'Ajouter aux favoris' }}">
-                                                <svg class="w-5 h-5" fill="{{ $estFavori ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
-                                                </svg>
+                                                <x-icone nom="star" class="w-5 h-5" />
                                             </button>
                                         </form>
                                     </div>
@@ -217,9 +207,7 @@
                                     <a href="{{ route('intranet.resources.show', $resource) }}"
                                        class="inline-flex items-center gap-1 mt-3 text-xs font-medium text-nere-600 hover:text-nere-700 transition">
                                         Voir la fiche
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                                        </svg>
+                                        <x-icone nom="chevron-right" class="w-4 h-4" />
                                     </a>
                                 </div>
                             </div>

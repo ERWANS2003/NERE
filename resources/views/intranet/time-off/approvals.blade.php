@@ -80,9 +80,7 @@
         @endif
     @else
         <div class="bg-white rounded-lg border border-graphite-200 p-12 text-center">
-            <svg class="w-14 h-14 text-graphite-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
+            <x-icone nom="circle-check" class="w-14 h-14 text-graphite-300 mx-auto mb-4" />
             <p class="text-graphite-600">Aucune demande en attente d'approbation.</p>
         </div>
     @endif

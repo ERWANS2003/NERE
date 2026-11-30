@@ -15,9 +15,7 @@
         <div class="mx-auto flex max-w-screen-xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
             <a href="{{ route('menu.portal') }}" class="group flex min-w-0 items-center gap-3 rounded-md">
                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-nere-600 text-white transition group-hover:bg-nere-700">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 3v5m4-5v5M5 8h8v2a4 4 0 01-4 4v7m7-18v7a4 4 0 004 4v7m0-18v7"/>
-                    </svg>
+                    <x-icone nom="utensils" class="h-5 w-5" />
                 </span>
                 <span class="min-w-0">
                     <span class="block truncate text-sm font-bold tracking-wide text-graphite-900">MENU DU PERSONNEL</span>
@@ -49,7 +47,7 @@
         <div class="mx-auto max-w-5xl">
             @if(session('success'))
                 <div role="status" class="mb-6 flex items-start gap-3 rounded-md border border-green-200 bg-green-50 px-4 py-3.5 text-sm text-green-900">
-                    <svg class="mt-0.5 h-5 w-5 shrink-0 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                    <x-icone nom="check" class="mt-0.5 h-5 w-5 shrink-0 text-green-700" />
                     <span>{{ session('success') }}</span>
                 </div>
             @endif

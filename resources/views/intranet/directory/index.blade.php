@@ -20,9 +20,7 @@
     <form method="GET" data-live-search data-tour="annuaire-recherche" class="bg-white rounded-lg border border-graphite-200 p-4 mb-4">
         <div class="flex flex-col sm:flex-row gap-3">
             <div class="relative flex-1">
-                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-graphite-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
+                <x-icone nom="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-graphite-400" />
                 <input
                     type="text"
                     name="search"
@@ -81,9 +79,7 @@
         </div>
     @else
         <div class="bg-white rounded-lg border border-graphite-200 p-12 text-center">
-            <svg class="w-16 h-16 text-graphite-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-            </svg>
+            <x-icone nom="users" class="w-16 h-16 text-graphite-300 mx-auto mb-4" />
             <p class="text-graphite-600 mb-2">Aucun employé trouvé</p>
             <p class="text-sm text-graphite-500">Essayez de modifier vos critères de recherche</p>
         </div>

@@ -18,7 +18,7 @@
              x-show="matches($el)">
         <div class="flex flex-wrap items-center gap-3 bg-graphite-50 py-2.5 pr-5 {{ $depth === 0 ? 'rounded-t-[inherit]' : '' }}" style="padding-left: {{ $indent }}rem">
             <button type="button" @click="open = ! open" :aria-expanded="(open || q !== '').toString()" class="flex items-center gap-2 text-left font-semibold text-graphite-900">
-                <svg class="h-4 w-4 shrink-0 text-graphite-500 transition-transform" :class="(open || q) && 'rotate-90'" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                <x-icone nom="chevron-right" class="h-4 w-4 shrink-0 text-graphite-500 transition-transform" ::class="(open || q) && 'rotate-90'" />
                 @include('intranet.monitor.partials.badge', ['status' => $groupStatus])
                 <span>{{ $group->name }}</span>
             </button>

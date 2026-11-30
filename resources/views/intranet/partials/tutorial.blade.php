@@ -75,7 +75,7 @@
                         class="-mr-2 shrink-0 rounded-full p-2 text-graphite-500 hover:bg-graphite-100 hover:text-graphite-800 focus-visible:outline-2 focus-visible:outline-nere-600"
                         aria-label="Fermer le guide et le reprendre plus tard"
                     >
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                        <x-icone nom="x" class="h-4 w-4" stroke-width="2.5" />
                     </button>
                 </div>
 
@@ -84,14 +84,14 @@
 
                 <template x-if="etape?.tip">
                     <p class="mt-3 flex items-start gap-2 rounded-xl bg-or-50 px-3 py-2 text-sm text-graphite-800">
-                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-or-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                        <x-icone nom="lightbulb" class="mt-0.5 h-4 w-4 shrink-0 text-or-600" />
                         <span x-text="etape.tip"></span>
                     </p>
                 </template>
 
                 <template x-if="attendClic">
                     <p class="mt-3 flex items-center gap-2 rounded-xl border border-nere-200 bg-nere-50 px-3 py-2 text-sm font-semibold text-nere-800">
-                        <svg class="h-4 w-4 shrink-0 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+                        <x-icone nom="mouse-pointer-click" class="h-4 w-4 shrink-0 animate-pulse" />
                         À vous : cliquez sur l’élément en surbrillance, le guide continue ensuite.
                     </p>
                 </template>
@@ -112,7 +112,7 @@
                                     class="flex items-center gap-3 rounded-xl border border-graphite-200 px-3 py-2.5 text-sm font-medium text-graphite-800 transition hover:border-nere-300 hover:bg-nere-50"
                                 >
                                     <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-nere-50 text-nere-700" aria-hidden="true">
-                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"/></svg>
+                                        <x-icone nom="chevron-right" class="h-3.5 w-3.5" stroke-width="3" />
                                     </span>
                                     <span x-text="action.label"></span>
                                 </a>
@@ -183,7 +183,7 @@
         <button type="button" @click="aideOuverte = !aideOuverte" :aria-expanded="aideOuverte"
                 class="ml-auto flex h-12 w-12 items-center justify-center rounded-full bg-nere-700 text-white shadow-lg transition hover:bg-nere-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nere-600"
                 aria-label="Aide : guides de cette page">
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <x-icone nom="circle-help" class="h-6 w-6" />
         </button>
     </div>
 </div>

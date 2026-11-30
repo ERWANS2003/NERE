@@ -40,7 +40,7 @@
             <a @unless($editing) href="{{ route('intranet.monitor.devices.show', $device) }}" @endunless
                class="flex flex-col items-center gap-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-nere-500" aria-label="{{ $device->name }} : {{ $status->label() }}">
                 <span class="relative flex h-7 w-7 items-center justify-center rounded-full shadow-lg ring-2 sm:h-10 sm:w-10 sm:ring-4 {{ $status->color() }} {{ ($dark ?? false) ? 'ring-graphite-900/60' : 'ring-white/80' }}">
-                    <svg class="h-3.5 w-3.5 sm:h-5 sm:w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $device->type->iconPath() }}"/></svg>
+                    <x-icone :nom="$device->type->iconName()" class="h-3.5 w-3.5 sm:h-5 sm:w-5" />
                     @if($status === \App\Enums\MonitorStatus::Down)
                         <span class="absolute inset-0 animate-ping rounded-full bg-red-500 opacity-40" aria-hidden="true"></span>
                     @endif

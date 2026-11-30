@@ -6,21 +6,21 @@
     <section class="mb-6 border-b border-graphite-200 pb-6">
         <div class="max-w-3xl">
             <a href="{{ route('menu.portal') }}" class="inline-flex items-center gap-2 text-sm font-medium text-graphite-600 transition hover:text-nere-700">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m7 7l-7-7 7-7"/></svg>
+                <x-icone nom="arrow-left" class="h-4 w-4" />
                 Toutes les semaines
             </a>
             <span class="tag-service mt-5 inline-flex items-center gap-2">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg>
+                <x-icone nom="calendar" class="h-4 w-4" />
                 Menu du personnel · Semaine
             </span>
             <h1 class="mt-2 text-3xl font-semibold tracking-tight text-graphite-950 sm:text-4xl">{{ $campaign->title }}</h1>
             <p class="mt-2 inline-flex items-center gap-2 text-sm text-graphite-600">
-                <svg class="h-4 w-4 text-nere-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg>
+                <x-icone nom="calendar" class="h-4 w-4 text-nere-600" />
                 {{ $campaign->starts_on->translatedFormat('l d F Y') }} <span aria-hidden="true">—</span> {{ $campaign->ends_on->translatedFormat('l d F Y') }}
             </p>
             @if($registration)
                 <a href="{{ route('menu.registration.download', $campaign->link_token) }}" data-no-skeleton data-tour="menu-telecharger" class="mt-4 inline-flex min-h-10 items-center gap-2 rounded-md border border-graphite-300 bg-white px-3.5 py-2 text-sm font-semibold text-graphite-700 transition hover:bg-graphite-50 hover:text-nere-700">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v12m0 0l-4-4m4 4l4-4m-13 7v2a1 1 0 001 1h16a1 1 0 001-1v-2"/></svg>
+                    <x-icone nom="download" class="h-4 w-4" />
                     Télécharger mes choix (PDF)
                 </a>
             @endif
@@ -29,7 +29,7 @@
 
     <section class="mb-6 flex items-start gap-3 rounded-lg border border-graphite-200 bg-white p-4 sm:p-5">
         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-graphite-50 text-nere-700">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 11c0 3-2 5-5 5s-5-2-5-5 2-5 5-5c3 0 5 2 5 5zm0 0c0-3 2-5 5-5s5 2 5 5-2 5-5 5c-3 0-5-2-5-5zM7 16v3m10-3v3"/></svg>
+            <x-icone nom="hand" class="h-5 w-5" />
         </span>
         <div>
             <p class="text-sm font-bold text-graphite-900">Bonjour {{ auth()->user()->first_name }}</p>
@@ -39,7 +39,7 @@
 
     @if(! $canRegister)
         <div role="status" class="mb-6 flex items-start gap-3 rounded-md border border-or-200 bg-or-50 px-4 py-4 text-sm text-graphite-800">
-            <svg class="mt-0.5 h-5 w-5 shrink-0 text-or-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v4m0 4h.01M10.3 3.86L1.82 18a2 2 0 001.7 3h16.96a2 2 0 001.7-3L13.7 3.86a2 2 0 00-3.4 0z"/></svg>
+            <x-icone nom="triangle-alert" class="mt-0.5 h-5 w-5 shrink-0 text-or-700" />
             <span><strong>Inscriptions clôturées.</strong> Vous pouvez consulter les menus et vos choix enregistrés, mais ils ne peuvent plus être modifiés.</span>
         </div>
     @endif
@@ -62,7 +62,7 @@
                     ])
                 </label>
                 <p class="mt-2 flex items-start gap-1.5 text-xs leading-5 text-graphite-500">
-                    <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 11c0 3-2 5-5 5s-5-2-5-5 2-5 5-5c3 0 5 2 5 5zm0 0c0-3 2-5 5-5s5 2 5 5-2 5-5 5c-3 0-5-2-5-5zM7 16v3m10-3v3"/></svg>
+                    <x-icone nom="hand" class="mt-0.5 h-4 w-4 shrink-0" />
                     Votre nom provient de votre compte Active Directory. Choisissez votre département dans la liste, ou « Autre » s'il n'y figure pas.
                 </p>
             </section>
@@ -90,7 +90,7 @@
                                 </div>
                             </div>
                             <span class="inline-flex items-center gap-1.5 rounded-md bg-graphite-50 px-2.5 py-1 text-xs font-medium text-graphite-600">
-                                <svg class="h-3.5 w-3.5 text-graphite-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <x-icone nom="clock" class="h-3.5 w-3.5 text-graphite-400" />
                                 Choix du jour
                             </span>
                         </div>
@@ -99,7 +99,7 @@
                                 <input class="peer sr-only" type="radio" name="choices[{{ $day->id }}]" value="1" @checked((string) old("choices.{$day->id}", $previousChoice) === '1')>
                                 <span class="flex w-full items-start gap-3">
                                     <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-graphite-300 text-transparent transition group-has-[:checked]:border-yellow-600 group-has-[:checked]:bg-yellow-500 group-has-[:checked]:text-white">
-                                        <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                        <x-icone nom="check" class="h-3 w-3" stroke-width="3" />
                                     </span>
                                     <span class="min-w-0">
                                         <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-graphite-500"><span class="h-2 w-2 rounded-full bg-yellow-400"></span>Menu 1</span>
@@ -111,7 +111,7 @@
                                 <input class="peer sr-only" type="radio" name="choices[{{ $day->id }}]" value="2" @checked((string) old("choices.{$day->id}", $previousChoice) === '2')>
                                 <span class="flex w-full items-start gap-3">
                                     <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-graphite-300 text-transparent transition group-has-[:checked]:border-green-700 group-has-[:checked]:bg-green-600 group-has-[:checked]:text-white">
-                                        <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                        <x-icone nom="check" class="h-3 w-3" stroke-width="3" />
                                     </span>
                                     <span class="min-w-0">
                                         <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-graphite-500"><span class="h-2 w-2 rounded-full bg-green-500"></span>Menu 2</span>
@@ -134,7 +134,7 @@
                 <p class="hidden text-sm text-graphite-500 sm:block">Vous pourrez modifier vos choix tant que les inscriptions sont ouvertes.</p>
                 <button class="bouton-primaire w-full sm:w-auto">
                     Enregistrer mes choix
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                    <x-icone nom="check" class="h-4 w-4" />
                 </button>
             </div>
         </form>
@@ -166,7 +166,7 @@
         @if($registration)
             <section class="mt-6 rounded-lg border border-green-200 bg-green-50 p-5">
                 <div class="flex items-center gap-3">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-green-100 text-green-700"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></span>
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-green-100 text-green-700"><x-icone nom="check" class="h-5 w-5" /></span>
                     <div>
                         <h2 class="font-bold text-graphite-900">Vos choix enregistrés</h2>
                         <p class="text-sm text-graphite-600">{{ $registration->department }}</p>

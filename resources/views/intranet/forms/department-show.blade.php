@@ -56,7 +56,7 @@
                                            type="number" min="1" max="100000" step="1" class="w-full rounded-lg border border-graphite-300 px-3 py-2">
                                     <button type="button" @click="lignes.length > 1 ? lignes.splice(i, 1) : (lignes[0] = { article: '', quantite: 1 })"
                                             class="flex h-10 w-10 items-center justify-center rounded-lg text-graphite-400 hover:bg-red-50 hover:text-red-700" :aria-label="'Retirer l’article ' + (i + 1)">
-                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                        <x-icone nom="x" class="h-5 w-5" />
                                     </button>
                                 </div>
                             </template>
@@ -64,7 +64,7 @@
                         <button type="button" @click="lignes.push({ article: '', quantite: 1 }); $nextTick(() => [...$root.querySelectorAll('[data-article]')].pop()?.focus())"
                                 x-show="lignes.length < {{ \App\Support\DynamicFormSchema::MAX_ITEMS }}"
                                 class="mt-3 inline-flex items-center gap-2 rounded-lg border border-dashed border-nere-300 px-3 py-2 text-sm font-semibold text-nere-700 hover:bg-nere-50">
-                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                            <x-icone nom="plus" class="h-4 w-4" />
                             Ajouter un article
                         </button>
                         <p class="mt-2 text-xs text-graphite-500" x-text="lignes.filter(l => l.article.trim()).length + ' article(s) · ' + lignes.reduce((t, l) => t + (l.article.trim() ? Number(l.quantite) || 0 : 0), 0) + ' unité(s) au total'"></p>

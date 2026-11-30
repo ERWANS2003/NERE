@@ -85,9 +85,7 @@
         @else
             <x-card class="p-8 text-center sm:p-10">
                 <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-graphite-100 text-graphite-600" aria-hidden="true">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m21 21-4.35-4.35m1.35-5.15a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/>
-                    </svg>
+                    <x-icone nom="search" class="h-6 w-6" />
                 </div>
                 <h2 class="mt-4 font-semibold text-graphite-900">Aucun guide trouvé</h2>
                 <p class="mt-2 text-sm text-graphite-600">Essayez d’autres mots-clés ou choisissez une autre catégorie.</p>

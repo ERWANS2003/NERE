@@ -6,7 +6,7 @@
     <section class="mb-8 flex flex-col gap-5 border-b border-graphite-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div class="max-w-2xl">
             <span class="inline-flex items-center gap-2 tag-service">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg>
+                    <x-icone nom="calendar" class="h-4 w-4" />
                     Espace gestionnaire
             </span>
             <h1 class="mt-2 text-3xl font-semibold tracking-tight text-graphite-950 sm:text-4xl">Gestion des menus</h1>
@@ -15,7 +15,7 @@
         <div class="flex shrink-0 flex-wrap gap-2">
         <a href="{{ route('menu.manager.guests') }}" data-tour="menu-gestion-personnes" class="inline-flex min-h-11 items-center justify-center rounded-md border border-graphite-300 bg-white px-4 py-2 text-sm font-semibold text-graphite-700 transition hover:bg-graphite-50 hover:text-nere-700">Personnes sans compte</a>
         <a href="{{ route('menu.manager.create') }}" data-tour="menu-gestion-preparer" class="bouton-primaire min-h-11 shrink-0 rounded-md">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/></svg>
+            <x-icone nom="plus" class="h-5 w-5" />
             Préparer une semaine
         </a>
         </div>
@@ -35,7 +35,7 @@
                 <div class="flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
                     <div class="flex min-w-0 items-start gap-4">
                         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md @if($campaign->status === 'open') bg-green-50 text-green-700 @elseif($campaign->status === 'draft') bg-or-50 text-graphite-700 @else bg-graphite-100 text-graphite-500 @endif">
-                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg>
+                            <x-icone nom="calendar" class="h-6 w-6" />
                         </span>
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
@@ -46,19 +46,19 @@
                                 </span>
                             </div>
                             <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-graphite-600">
-                                <span class="inline-flex items-center gap-1.5"><svg class="h-4 w-4 text-graphite-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg>{{ $campaign->starts_on->format('d/m/Y') }} – {{ $campaign->ends_on->format('d/m/Y') }}</span>
-                                <span class="inline-flex items-center gap-1.5"><svg class="h-4 w-4 text-graphite-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m16-10a4 4 0 010 8m-9-8a4 4 0 110-8 4 4 0 010 8z"/></svg>{{ $campaign->registrations_count }} inscription(s)</span>
+                                <span class="inline-flex items-center gap-1.5"><x-icone nom="calendar" class="h-4 w-4 text-graphite-400" />{{ $campaign->starts_on->format('d/m/Y') }} – {{ $campaign->ends_on->format('d/m/Y') }}</span>
+                                <span class="inline-flex items-center gap-1.5"><x-icone nom="users" class="h-4 w-4 text-graphite-400" />{{ $campaign->registrations_count }} inscription(s)</span>
                             </div>
                         </div>
                     </div>
                     <div class="flex shrink-0 flex-wrap gap-2 lg:justify-end" data-tour="menu-gestion-actions">
                         @if($campaign->status !== 'draft')
                             <a href="{{ route('menu.registration.show', $campaign->link_token) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-graphite-300 bg-white px-3.5 py-2 text-sm font-semibold text-graphite-700 transition hover:bg-graphite-50 hover:text-nere-700" target="_blank" rel="noopener">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13.5 6H20v6.5M20 6l-9 9m7-1v5H4V5h5"/></svg>
+                                <x-icone nom="external-link" class="h-4 w-4" />
                                 Ouvrir le lien
                             </a>
                             <a href="{{ route('menu.manager.export', $campaign) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-graphite-800 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-graphite-900">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v12m0 0l-4-4m4 4l4-4m-13 7v2a1 1 0 001 1h16a1 1 0 001-1v-2"/></svg>
+                                <x-icone nom="download" class="h-4 w-4" />
                                 Export Excel
                             </a>
                         @endif
@@ -76,9 +76,7 @@
                                 @csrf
                                 <button type="submit"
                                     class="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-or-400 bg-or-50 px-3.5 py-2 text-sm font-semibold text-graphite-800 transition hover:bg-or-100">
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                                    </svg>
+                                    <x-icone nom="bell" class="h-4 w-4" />
                                     Rappel e-mail
                                     @if($campaign->reminder_sent_at)
                                         <span class="text-xs font-normal text-graphite-500">(dernier : {{ $campaign->reminder_sent_at->locale('fr')->diffForHumans() }})</span>
@@ -112,11 +110,11 @@
             </section>
         @empty
             <div class="rounded-lg border border-graphite-200 bg-white px-6 py-10 text-center">
-                <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-graphite-50 text-graphite-500"><svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg></span>
+                <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-graphite-50 text-graphite-500"><x-icone nom="calendar" class="h-7 w-7" /></span>
                 <h3 class="mt-4 font-bold text-graphite-900">Aucune semaine préparée</h3>
                 <p class="mt-1 text-sm text-graphite-600">Créez une semaine pour publier les choix de menus aux employés.</p>
                 <a href="{{ route('menu.manager.create') }}" class="bouton-primaire mt-5 min-h-11 rounded-md">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/></svg>
+                    <x-icone nom="plus" class="h-4 w-4" />
                     Créer la première semaine
                 </a>
             </div>

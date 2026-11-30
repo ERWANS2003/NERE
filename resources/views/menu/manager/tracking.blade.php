@@ -21,7 +21,7 @@
                   onsubmit="return confirm('Avertir les {{ count($missing) }} personne(s) qui n\'ont pas choisi de plat pour chaque jour ?')">
                 @csrf
                 <button type="submit" class="inline-flex items-center gap-2 rounded-lg border border-nere-300 bg-nere-50 px-4 py-2.5 text-sm font-semibold text-nere-800 transition hover:bg-nere-100">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v4m0 4h.01M10.3 3.86L1.82 18a2 2 0 001.7 3h16.96a2 2 0 001.7-3L13.7 3.86a2 2 0 00-3.4 0z"/></svg>
+                    <x-icone nom="triangle-alert" class="h-4 w-4" />
                     Avertir les choix incomplets ({{ count($missing) }} personne{{ count($missing) > 1 ? 's' : '' }})
                 </button>
             </form>
@@ -34,9 +34,7 @@
                     @csrf
                     <button type="submit"
                         class="inline-flex items-center gap-2 rounded-lg border border-or-400 bg-or-50 px-4 py-2.5 text-sm font-semibold text-graphite-800 transition hover:bg-or-100 focus:outline-none focus:ring-2 focus:ring-or-400/50">
-                        <svg class="h-4 w-4 text-or-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                        </svg>
+                        <x-icone nom="bell" class="h-4 w-4 text-or-700" />
                         Envoyer un rappel par e-mail ({{ $pending->count() }} personne{{ $pending->count() > 1 ? 's' : '' }})
                     </button>
                 </form>

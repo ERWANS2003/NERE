@@ -119,7 +119,7 @@
             </div>
         @empty
             <div class="flex items-center gap-3 px-5 py-6 text-sm text-green-800">
-                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <x-icone nom="circle-check" class="h-6 w-6" />
                 Aucune alarme : tous les capteurs actifs répondent normalement.
             </div>
         @endforelse

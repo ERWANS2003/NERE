@@ -35,9 +35,7 @@
                         >
                     @else
                         <div class="w-24 h-24 sm:w-32 sm:h-32 bg-gradient-to-br from-graphite-100 to-graphite-200 rounded-xl flex items-center justify-center">
-                            <svg class="w-16 h-16 text-graphite-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                            </svg>
+                            <x-icone nom="building-2" class="w-16 h-16 text-graphite-400" />
                         </div>
                     @endif
                 </div>
@@ -110,9 +108,7 @@
                             class="bg-white rounded-lg border border-graphite-200 p-6 transition group {{ $actif ? 'hover:border-nere-500 hover:shadow-md' : 'opacity-75' }}"
                         >
                             <div class="w-12 h-12 bg-nere-50 rounded-lg flex items-center justify-center mb-4 group-hover:bg-nere-100 transition">
-                                <svg class="w-6 h-6 text-nere-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                                </svg>
+                                <x-icone nom="clipboard-list" class="w-6 h-6 text-nere-600" />
                             </div>
                             <h3 class="font-bold text-graphite-900 mb-2 group-hover:text-nere-600 transition">
                                 {{ $service->name }}
@@ -122,9 +118,7 @@
                             @if($actif)
                                 <div class="flex items-center gap-2 mt-4 text-nere-600 text-sm font-medium">
                                     <span>Ouvrir</span>
-                                    <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                                    </svg>
+                                    <x-icone nom="chevron-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                                 </div>
                             @else
                                 <div class="mt-4 inline-block rounded bg-graphite-100 px-2 py-0.5 text-xs font-medium text-graphite-600">

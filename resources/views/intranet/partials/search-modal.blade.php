@@ -34,9 +34,7 @@
                 
                 <!-- Search Input -->
                 <div class="relative border-b border-graphite-200">
-                    <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-graphite-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                    </svg>
+                    <x-icone nom="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-graphite-400" />
                     <input 
                         x-ref="searchInput"
                         x-model="query"
@@ -55,9 +53,7 @@
                         x-show="query.length === 0"
                         class="p-8 text-center"
                     >
-                        <svg class="w-16 h-16 mx-auto text-graphite-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
+                        <x-icone nom="search" class="w-16 h-16 mx-auto text-graphite-300 mb-4" />
                         <p class="text-graphite-600 mb-2">Rechercher dans l'intranet</p>
                         <p class="text-sm text-graphite-500">
                             Employés · Départements · Annonces · Documents · Événements
@@ -69,9 +65,7 @@
                         x-show="query.length > 0 && results.length === 0"
                         class="p-8 text-center"
                     >
-                        <svg class="w-16 h-16 mx-auto text-graphite-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
+                        <x-icone nom="frown" class="w-16 h-16 mx-auto text-graphite-300 mb-4" />
                         <p class="text-graphite-600 mb-1">Aucun résultat trouvé</p>
                         <p class="text-sm text-graphite-500">
                             Essayez avec d'autres mots-clés

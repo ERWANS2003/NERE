@@ -19,7 +19,7 @@
                             <li>
                                 <a href="{{ route('intranet.chat.show', $item) }}" @if($item->is($room)) aria-current="page" @endif
                                    class="flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm {{ $item->is($room) ? 'bg-nere-50 font-semibold text-nere-800' : 'text-graphite-700 hover:bg-graphite-50' }}">
-                                    <span class="truncate">@if($item->type === \App\Models\ChatRoom::PRIVATE)<svg class="mr-1 inline h-3.5 w-3.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-label="Privé"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>@else# @endif{{ $item->name }}</span>
+                                    <span class="truncate">@if($item->type === \App\Models\ChatRoom::PRIVATE)<x-icone nom="lock" class="mr-1 inline h-3.5 w-3.5 -mt-0.5" aria-label="Privé" />@else# @endif{{ $item->name }}</span>
                                     @if(! $item->is($room) && ($unread[$item->id] ?? 0) > 0)
                                         <span class="rounded-full bg-nere-600 px-2 py-0.5 text-xs font-semibold text-white">{{ $unread[$item->id] > 99 ? '99+' : $unread[$item->id] }}</span>
                                     @endif
@@ -34,7 +34,7 @@
         <section data-tour="chat-fil" class="flex h-[calc(100vh-11rem)] min-h-[28rem] flex-col rounded-xl border border-graphite-200 bg-white" x-data="chatRoom(@js($config))">
             <header class="flex items-center justify-between gap-3 border-b border-graphite-100 px-5 py-3">
                 <div class="min-w-0">
-                    <h2 class="truncate font-semibold text-graphite-900">@if($room->type === \App\Models\ChatRoom::PRIVATE)<svg class="mr-1 inline h-3.5 w-3.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-label="Privé"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>@else# @endif{{ $room->name }}</h2>
+                    <h2 class="truncate font-semibold text-graphite-900">@if($room->type === \App\Models\ChatRoom::PRIVATE)<x-icone nom="lock" class="mr-1 inline h-3.5 w-3.5 -mt-0.5" aria-label="Privé" />@else# @endif{{ $room->name }}</h2>
                     <p class="text-xs text-graphite-500">
                         @switch($room->type)
                             @case(\App\Models\ChatRoom::GENERAL) Tous les collaborateurs @break

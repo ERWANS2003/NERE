@@ -81,9 +81,7 @@
                         href="{{ route('intranet.announcements.attachment', $announcement) }}"
                         class="mt-6 inline-flex items-center gap-3 rounded-lg border border-graphite-200 px-4 py-3 text-sm font-medium text-graphite-800 hover:border-nere-200 hover:bg-graphite-50"
                     >
-                        <svg class="h-5 w-5 text-nere-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
-                        </svg>
+                        <x-icone nom="paperclip" class="h-5 w-5 text-nere-600" />
                         <span>{{ $announcement->attachment_name }}</span>
                         <span class="text-graphite-500">{{ number_format($announcement->attachment_size / 1024, 0, ',', ' ') }} Ko</span>
                     </a>
@@ -98,9 +96,7 @@
                 href="{{ route('intranet.announcements.index') }}"
                 class="inline-flex items-center gap-2 text-graphite-600 hover:text-graphite-900 font-medium transition"
             >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-                </svg>
+                <x-icone nom="chevron-left" class="w-5 h-5" />
                 <span>Retour aux annonces</span>
             </a>
 
@@ -110,9 +106,7 @@
                 class="p-2 rounded-lg border border-graphite-200 hover:bg-graphite-50 text-graphite-600 hover:text-graphite-900 transition"
                 title="Imprimer"
             >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-                </svg>
+                <x-icone nom="printer" class="w-5 h-5" />
             </button>
         </div>
 

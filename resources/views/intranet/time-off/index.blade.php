@@ -20,9 +20,7 @@
                 </x-button>
             @endif
             <x-button :href="route('intranet.time-off.create')" data-tour="conges-nouvelle">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                </svg>
+                <x-icone nom="plus" class="w-5 h-5" />
                 Demander un congé
             </x-button>
         </x-slot:actions>

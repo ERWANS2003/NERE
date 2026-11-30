@@ -197,9 +197,7 @@
                     Retour
                 </a>
                 <button type="submit" class="bouton-primaire">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.126A59.768 59.768 0 0 1 21.485 12 59.77 59.77 0 0 1 3.27 20.876L5.999 12Zm0 0h7.5"/>
-                    </svg>
+                    <x-icone nom="send" class="h-4 w-4" />
                     Soumettre la demande
                 </button>
             </div>

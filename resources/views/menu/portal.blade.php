@@ -30,7 +30,7 @@
                     <div class="flex items-start justify-between gap-4">
                         <div class="min-w-0">
                             <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-nere-700">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg>
+                                <x-icone nom="calendar" class="h-4 w-4" />
                                 Semaine disponible
                             </span>
                             <h3 class="mt-2 text-lg font-bold leading-snug text-graphite-900 sm:text-xl">{{ $campaign->title }}</h3>
@@ -41,28 +41,28 @@
                     </div>
                     <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-graphite-100 pt-4 text-sm text-graphite-600">
                         <span class="inline-flex items-center gap-2">
-                            <svg class="h-4 w-4 text-graphite-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg>
+                            <x-icone nom="calendar" class="h-4 w-4 text-graphite-400" />
                             <time datetime="{{ $campaign->starts_on->toDateString() }}">{{ $campaign->starts_on->translatedFormat('d M') }}</time>
                             <span aria-hidden="true">—</span>
                             <time datetime="{{ $campaign->ends_on->toDateString() }}">{{ $campaign->ends_on->translatedFormat('d M Y') }}</time>
                         </span>
                         @if($campaign->registration_closes_at)
                             <span class="inline-flex items-center gap-2 text-xs">
-                                <svg class="h-4 w-4 text-graphite-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <x-icone nom="clock" class="h-4 w-4 text-graphite-400" />
                                 Clôture le {{ $campaign->registration_closes_at->format('d/m à H:i') }}
                             </span>
                         @endif
                     </div>
                     <a href="{{ route('menu.registration.show', $campaign->link_token) }}" data-tour="menu-semaine" class="bouton-primaire mt-5 min-h-11 w-full rounded-md sm:w-auto">
                         Choisir mes menus
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7-7 7"/></svg>
+                        <x-icone nom="arrow-right" class="h-4 w-4" />
                     </a>
                 </div>
             </article>
         @empty
             <div class="col-span-full overflow-hidden rounded-lg border border-graphite-200 bg-white px-6 py-10 text-center">
                 <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-graphite-50 text-graphite-500">
-                    <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zm3 10h8"/></svg>
+                    <x-icone nom="calendar-days" class="h-7 w-7" />
                 </span>
                 <h3 class="mt-4 text-base font-bold text-graphite-900">Aucune inscription ouverte</h3>
                 <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-graphite-600">Les nouvelles semaines de menus apparaîtront ici dès leur publication.</p>

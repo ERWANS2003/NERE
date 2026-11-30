@@ -7,9 +7,7 @@
         <x-slot:actions>
             @can('create', \App\Models\Announcement::class)
                 <x-button :href="route('intranet.announcements.create')">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                </svg>
+                <x-icone nom="plus" class="w-5 h-5" />
                 Nouvelle annonce
                 </x-button>
             @endcan
@@ -115,9 +113,7 @@
                             class="inline-flex items-center gap-2 text-nere-600 hover:text-nere-700 font-medium text-sm transition"
                         >
                             <span>Lire la suite</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                            </svg>
+                            <x-icone nom="chevron-right" class="w-4 h-4" />
                         </a>
 
                         @can('update', $announcement)
@@ -131,9 +127,7 @@
                 <!-- Footer -->
                 <div class="px-6 py-3 bg-graphite-50 flex items-center justify-between text-xs text-graphite-600">
                     <div class="flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                        </svg>
+                        <x-icone nom="user" class="w-4 h-4" />
                         <span>{{ $announcement->creator->name }}</span>
                     </div>
                     <div>
@@ -144,9 +138,7 @@
             </x-card>
         @empty
             <x-card class="p-12 text-center">
-                <svg class="w-16 h-16 text-graphite-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>
-                </svg>
+                <x-icone nom="megaphone" class="w-16 h-16 text-graphite-300 mx-auto mb-4" />
                 <p class="text-graphite-600 mb-2">Aucune annonce</p>
                 <p class="text-sm text-graphite-500">
                     @if(request('search') || request('priority'))
