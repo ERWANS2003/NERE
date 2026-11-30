@@ -23,9 +23,6 @@
                 </p>
                 <div class="mt-6 h-1 w-20 rounded-full bg-or-400"></div>
             </div>
-            <div class="absolute bottom-6 right-10 hidden rounded-3xl bg-white/95 p-3 shadow-xl ring-1 ring-white/40 lg:block">
-                <x-illustration nom="scenes/accueil" class="h-40 w-auto" />
-            </div>
         </div>
         <div aria-hidden="true" class="absolute bottom-0 left-0 h-px w-full bg-linear-to-r from-transparent via-or-400/80 to-transparent"></div>
     </section>
