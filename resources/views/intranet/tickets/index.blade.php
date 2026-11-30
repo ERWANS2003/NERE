@@ -72,6 +72,7 @@
             </div>
         @else
             <div class="p-12 text-center">
+                <x-illustration nom="no-records" class="mx-auto mb-4 h-40 w-auto" />
                 <h2 class="font-semibold text-graphite-800">Aucun ticket trouvé</h2>
                 <p class="mt-1 text-sm text-graphite-600">Les nouveaux tickets créés apparaîtront ici.</p>
             </div>

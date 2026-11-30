@@ -138,7 +138,7 @@
             </x-card>
         @empty
             <x-card class="p-12 text-center">
-                <x-icone nom="megaphone" class="w-16 h-16 text-graphite-300 mx-auto mb-4" />
+                <x-illustration :nom="request('search') || request('priority') ? 'searching-data' : 'announcement'" class="mx-auto mb-4 h-40 w-auto" />
                 <p class="text-graphite-600 mb-2">Aucune annonce</p>
                 <p class="text-sm text-graphite-500">
                     @if(request('search') || request('priority'))

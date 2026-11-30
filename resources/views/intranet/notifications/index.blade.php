@@ -130,8 +130,8 @@
     </div>
 
     <div x-show="vide" x-cloak class="rounded-lg border border-graphite-200 bg-white p-12 text-center" @if($notifications->total() === 0) style="display: block;" @endif>
-        <span x-ref="cloche" class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-50 text-green-600">
-            <x-icone nom="bell" class="h-9 w-9" />
+        <span x-ref="cloche" class="mx-auto mb-4 block w-fit">
+            <x-illustration nom="no-messages" class="h-40 w-auto" />
         </span>
         <p class="font-semibold text-graphite-900">Tout est propre</p>
         <p class="mt-1 text-sm text-graphite-600">Aucune notification. Les nouvelles apparaîtront ici et dans la cloche.</p>

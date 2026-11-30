@@ -65,7 +65,7 @@
                         x-show="query.length > 0 && results.length === 0"
                         class="p-8 text-center"
                     >
-                        <x-icone nom="frown" class="w-16 h-16 mx-auto text-graphite-300 mb-4" />
+                        <x-illustration nom="searching-data" class="mx-auto mb-4 h-32 w-auto" />
                         <p class="text-graphite-600 mb-1">Aucun résultat trouvé</p>
                         <p class="text-sm text-graphite-500">
                             Essayez avec d'autres mots-clés

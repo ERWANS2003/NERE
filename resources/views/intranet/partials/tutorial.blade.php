@@ -79,6 +79,10 @@
                     </button>
                 </div>
 
+                <template x-if="index === 0">
+                    <x-illustration nom="welcome-sign" class="mx-auto mb-3 h-28 w-auto" />
+                </template>
+
                 <h2 id="intranet-tour-title" x-ref="titre" tabindex="-1" class="text-lg font-bold leading-snug text-graphite-900 outline-none" x-text="etape?.title"></h2>
                 <p id="intranet-tour-description" class="mt-2 text-sm leading-6 text-graphite-700" x-text="etape?.description"></p>
 

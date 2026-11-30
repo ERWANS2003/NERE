@@ -77,7 +77,7 @@
             </div>
         @else
             <div class="p-12 text-center">
-                <x-icone nom="file-text" class="w-16 h-16 text-graphite-300 mx-auto mb-4" />
+                <x-illustration nom="no-records" class="mx-auto mb-4 h-40 w-auto" />
                 <p class="text-graphite-600 mb-2">Aucune demande</p>
                 <a href="{{ route('intranet.forms.index') }}" class="text-sm text-nere-600 hover:text-nere-700 font-medium">
                     Faire une nouvelle demande →

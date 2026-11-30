@@ -167,6 +167,7 @@
 
     @if($groups->isEmpty())
         <div class="carte p-6 text-sm text-graphite-700">
+            <x-illustration nom="disconnected" class="mb-4 h-36 w-auto" />
             <p class="font-semibold text-graphite-900">Commencez par créer un groupe</p>
             <p class="mt-1">Un groupe correspond à un site ou une zone (ex. « Siège Ouagadougou », « Mine »). Vous y ajoutez ensuite les équipements, à la main ou avec la découverte automatique.</p>
             @can('monitor.manage')

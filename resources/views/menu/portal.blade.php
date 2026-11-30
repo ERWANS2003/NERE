@@ -61,9 +61,7 @@
             </article>
         @empty
             <div class="col-span-full overflow-hidden rounded-lg border border-graphite-200 bg-white px-6 py-10 text-center">
-                <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-graphite-50 text-graphite-500">
-                    <x-icone nom="calendar-days" class="h-7 w-7" />
-                </span>
+                <x-illustration nom="error-in-calendar" class="mx-auto h-36 w-auto" />
                 <h3 class="mt-4 text-base font-bold text-graphite-900">Aucune inscription ouverte</h3>
                 <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-graphite-600">Les nouvelles semaines de menus apparaîtront ici dès leur publication.</p>
             </div>
