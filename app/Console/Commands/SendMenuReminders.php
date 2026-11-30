@@ -9,9 +9,10 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Notification;
 
 /**
- * Dans les 24 h qui précèdent la clôture des inscriptions, rappelle aux
- * employés désignés qui n'ont pas encore choisi leurs plats. Un seul rappel
- * par semaine de menus (reminder_sent_at).
+ * Rappelle aux employés désignés qui n'ont pas encore choisi leurs plats :
+ * 24 h avant la clôture, ou le vendredi 10 h qui précède la semaine quand
+ * aucune date de clôture n'est fixée. Un rappel envoyé dans les 24 h avant
+ * ce moment (y compris à la main par le gestionnaire) suffit.
  */
 class SendMenuReminders extends Command
 {
@@ -23,9 +24,15 @@ class SendMenuReminders extends Command
     {
         $campaigns = MenuCampaign::query()
             ->openForRegistration()
-            ->whereNull('reminder_sent_at')
-            ->where('registration_closes_at', '<=', now()->addDay())
-            ->get();
+            ->get()
+            ->filter(function (MenuCampaign $campaign): bool {
+                $deadline = $campaign->registration_closes_at ?? $campaign->starts_on->copy()->startOfDay();
+                $remindAt = $campaign->registration_closes_at?->copy()->subDay()
+                    ?? $campaign->starts_on->copy()->subDays(3)->setTime(10, 0);
+
+                return now()->between($remindAt, $deadline)
+                    && ($campaign->reminder_sent_at === null || $campaign->reminder_sent_at->lt($remindAt->copy()->subDay()));
+            });
 
         $total = 0;
         foreach ($campaigns as $campaign) {

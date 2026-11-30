@@ -89,6 +89,9 @@ class RegistrationController extends Controller
                 ],
             );
 
+            // Verrou sur l'inscription : deux enregistrements simultanés (double clic)
+            // passent l'un après l'autre au lieu de créer deux fois les mêmes choix.
+            MenuRegistration::query()->whereKey($registration->id)->lockForUpdate()->first();
             $registration->choices()->delete();
 
             foreach ($campaignDays as $day) {

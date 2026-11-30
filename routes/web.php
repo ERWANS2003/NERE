@@ -81,6 +81,8 @@ Route::middleware(['auth', 'active'])
             Route::get('/', [CampaignController::class, 'index'])->name('campaigns');
             Route::get('/creer', [CampaignController::class, 'create'])->name('create');
             Route::post('/', [CampaignController::class, 'store'])->name('store');
+            Route::get('/campagnes/{campaign}/modifier', [CampaignController::class, 'edit'])->name('edit');
+            Route::put('/campagnes/{campaign}', [CampaignController::class, 'update'])->name('update');
             Route::post('/campagnes/{campaign}/publier', [CampaignController::class, 'publish'])->name('publish');
             Route::post('/campagnes/{campaign}/cloturer', [CampaignController::class, 'close'])->name('close');
             Route::post('/campagnes/{campaign}/rouvrir', [CampaignController::class, 'reopen'])->name('reopen');

@@ -32,8 +32,62 @@ class CampaignController extends Controller
     public function create(Request $request): View
     {
         return view('menu.manager.create', [
+            'campaign' => null,
             'week' => $request->old('week', now()->startOfWeek()->format('o-\WW')),
+            'weeks' => $this->weekOptions(),
         ]);
+    }
+
+    public function edit(MenuCampaign $campaign): View
+    {
+        abort_unless(in_array($campaign->status, ['draft', 'open'], true), 409, 'Rouvrez la semaine avant de la modifier.');
+
+        return view('menu.manager.create', [
+            'campaign' => $campaign->load('days'),
+            'week' => $campaign->starts_on->format('o-\WW'),
+            'weeks' => [],
+        ]);
+    }
+
+    /** Corrige les plats, le dessert ou la date de clôture ; la semaine et les choix déjà faits restent. */
+    public function update(Request $request, MenuCampaign $campaign): RedirectResponse
+    {
+        abort_unless(in_array($campaign->status, ['draft', 'open'], true), 409, 'Rouvrez la semaine avant de la modifier.');
+
+        $validated = $request->validate([
+            'registration_closes_at' => ['nullable', 'date', 'after:now'],
+            'days' => ['required', 'array', 'size:5'],
+            'days.*.menu_one' => ['required', 'string', 'max:1000'],
+            'days.*.menu_two' => ['required', 'string', 'max:1000'],
+            'days.*.dessert' => ['required', 'string', 'max:255'],
+        ]);
+
+        DB::transaction(function () use ($campaign, $validated): void {
+            $campaign->update(['registration_closes_at' => $validated['registration_closes_at'] ?? null]);
+            foreach ($campaign->days()->get()->values() as $index => $day) {
+                $day->update(collect($validated['days'][$index] ?? [])->only(['menu_one', 'menu_two', 'dessert'])->all());
+            }
+        });
+
+        return redirect()->route('menu.manager.campaigns')->with('success', 'La semaine « '.$campaign->title.' » a été modifiée.');
+    }
+
+    /**
+     * Semaine en cours et les huit suivantes, au format ISO attendu par le formulaire.
+     *
+     * @return array<string, string>
+     */
+    private function weekOptions(): array
+    {
+        $options = [];
+        $monday = now()->startOfWeek();
+        for ($i = 0; $i <= 8; $i++) {
+            $start = $monday->copy()->addWeeks($i);
+            $end = $start->copy()->addDays(4);
+            $options[$start->format('o-\WW')] = 'Semaine '.$start->isoWeek().' : du '.$start->locale('fr')->translatedFormat('j F').' au '.$end->locale('fr')->translatedFormat('j F Y');
+        }
+
+        return $options;
     }
 
     public function store(Request $request): RedirectResponse
@@ -84,10 +138,7 @@ class CampaignController extends Controller
                 'created_by' => $request->user()->id,
             ]);
             foreach ($days as $day) {
-                $campaign->days()->create([
-                    ...$day,
-                    ...$day,
-                ]);
+                $campaign->days()->create($day);
             }
 
             return $campaign;
@@ -161,7 +212,7 @@ class CampaignController extends Controller
 
     public function destroy(MenuCampaign $campaign): RedirectResponse
     {
-        abort_unless($campaign->status === 'closed', 409, 'Clôturez la semaine avant de la supprimer.');
+        abort_unless(in_array($campaign->status, ['draft', 'closed'], true), 409, 'Clôturez la semaine avant de la supprimer.');
 
         $campaign->delete();
 
@@ -176,9 +227,6 @@ class CampaignController extends Controller
         );
     }
 
-    /**
-     * Envoie un rappel par e-mail aux employés qui n'ont pas encore choisi.
-     */
     /** Rappel ou avertissement à une seule personne, selon où elle en est. */
     public function remindOne(MenuCampaign $campaign, User $user): RedirectResponse
     {
@@ -238,6 +286,7 @@ class CampaignController extends Controller
         return $missing;
     }
 
+    /** Envoie un rappel par e-mail aux employés qui n'ont pas encore choisi. */
     public function sendReminder(Request $request, MenuCampaign $campaign): RedirectResponse
     {
         abort_unless($campaign->status === 'open', 409, 'Les inscriptions ne sont pas ouvertes.');

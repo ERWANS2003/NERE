@@ -25,7 +25,6 @@ class MenuWorkbookExporter
 
     public function download(MenuCampaign $campaign): StreamedResponse
     {
-        $campaign->load(['days.choices.registration']);
         $spreadsheet = $this->createWorkbook($campaign);
         $filename = 'menus-'.str($campaign->title)->slug().'-'.now()->format('Ymd-His').'.xlsx';
 
@@ -47,12 +46,12 @@ class MenuWorkbookExporter
 
     private function createWorkbook(MenuCampaign $campaign): Spreadsheet
     {
-        $campaign->load(['registrations', 'days.choices.registration']);
+        $campaign->load('days.choices.registration');
         $spreadsheet = new Spreadsheet;
         foreach ($campaign->days as $index => $day) {
             $sheet = $index === 0 ? $spreadsheet->getActiveSheet() : $spreadsheet->createSheet();
             $sheet->setTitle($this->sheetTitle($day));
-            $this->writeDailySheet($sheet, $campaign, $day);
+            $this->writeDailySheet($sheet, $day);
         }
 
         $spreadsheet->getProperties()
@@ -72,7 +71,7 @@ class MenuWorkbookExporter
         );
     }
 
-    private function writeDailySheet(Worksheet $sheet, MenuCampaign $campaign, MenuDay $day): void
+    private function writeDailySheet(Worksheet $sheet, MenuDay $day): void
     {
         $lastDate = $day->date->locale('fr')->translatedFormat('l d F Y');
         $lastDate = mb_convert_case($lastDate, MB_CASE_TITLE, 'UTF-8');
@@ -85,8 +84,10 @@ class MenuWorkbookExporter
         $sheet->getStyle('B2:D2')->getFont()->setBold(true);
         $sheet->getStyle('B2:D2')->getFill()->setFillType('solid')->getStartColor()->setARGB(self::HEADER_FILL);
 
+        // Seules les personnes qui mangent ce jour-là : la feuille sert à la commande du jour.
         $choicesByRegistration = $day->choices->keyBy('registration_id');
-        $registrationsByDepartment = $campaign->registrations
+        $registrationsByDepartment = $day->choices
+            ->map(fn (MenuChoice $choice): MenuRegistration => $choice->registration)
             ->sortBy(fn (MenuRegistration $registration): string => mb_strtolower($registration->department)."\0".mb_strtolower($registration->employee_name))
             ->groupBy(fn (MenuRegistration $registration): string => $registration->department);
 
@@ -104,12 +105,9 @@ class MenuWorkbookExporter
                 $this->writeString($sheet, "C{$row}", $registration->employee_name);
 
                 $choice = $choicesByRegistration->get($registration->id);
-                if ($choice !== null) {
-                    $menu = $choice->selected_menu === 1 ? $day->menu_one : $day->menu_two;
-                    $this->writeString($sheet, "D{$row}", $menu);
-                    $fill = $choice->selected_menu === 1 ? self::MENU_ONE_FILL : self::MENU_TWO_FILL;
-                    $sheet->getStyle("D{$row}")->getFill()->setFillType('solid')->getStartColor()->setARGB($fill);
-                }
+                $this->writeString($sheet, "D{$row}", $choice->selected_menu === 1 ? $day->menu_one : $day->menu_two);
+                $fill = $choice->selected_menu === 1 ? self::MENU_ONE_FILL : self::MENU_TWO_FILL;
+                $sheet->getStyle("D{$row}")->getFill()->setFillType('solid')->getStartColor()->setARGB($fill);
 
                 $row++;
             }
@@ -119,7 +117,7 @@ class MenuWorkbookExporter
         $menuTwoCount = $this->choicesForMenu($day, 2)->count();
         $registeredMeals = $menuOneCount + $menuTwoCount;
         $row++;
-        $this->writeString($sheet, "B{$row}", 'TOTAL = '.$campaign->registrations->count());
+        $this->writeString($sheet, "B{$row}", 'TOTAL = '.$registeredMeals);
         $this->writeString($sheet, "C{$row}", 'PLATS = '.$registeredMeals);
         $sheet->getStyle("B{$row}:D{$row}")->getFont()->setBold(true);
         $row++;

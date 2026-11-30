@@ -163,7 +163,8 @@ it('creates a complete Monday-to-Friday campaign by selecting one ISO week', fun
     $this->get(route('menu.manager.create'))
         ->assertOk()
         ->assertSee('Préparer les menus')
-        ->assertSee('type="week"', false);
+        ->assertSee('<select name="week"', false)
+        ->assertSee('Semaine '.now()->startOfWeek()->addWeek()->isoWeek().' : du ', false);
 
     $days = collect(range(0, 4))->mapWithKeys(fn (int $offset) => [
         $offset => [
@@ -328,7 +329,7 @@ it('closes an open campaign only for a menu manager', function () {
     expect($campaign->fresh()->status)->toBe('closed');
 });
 
-it('exports daily menus grouped by department with totals and two unexpected meals', function () {
+it('exports only the people eating that day, grouped by department, with two unexpected meals', function () {
     $campaign = createOpenMenuCampaign();
     $monday = $campaign->days()->orderBy('date')->firstOrFail();
     $financeEmployee = User::factory()->create([
@@ -415,26 +416,26 @@ it('exports daily menus grouped by department with totals and two unexpected mea
             ->and($daily->getCell('C2')->getValue())->toBe('NOM ET PRÉNOM(S)')
             ->and($daily->getCell('D2')->getValue())->toBe('OBSERVATIONS')
             ->and($daily->getCell('C3')->getValue())->toBe('Administration')
-            ->and($daily->getCell('D3')->getValue())->toBe(2)
+            ->and($daily->getCell('D3')->getValue())->toBe(1)
             ->and($daily->getCell('B4')->getValue())->toBe('1')
             ->and($daily->getCell('C4')->getValue())->toBe('Bala Administration')
             ->and($daily->getCell('D4')->getValue())->toBe($monday->menu_one)
-            ->and($daily->getCell('C5')->getValue())->toBe('Celine Administration')
-            ->and($daily->getCell('D5')->getValue())->toBeNull()
-            ->and($daily->getCell('C6')->getValue())->toBe('Finances')
-            ->and($daily->getCell('C7')->getValue())->toBe('Awa Finance')
-            ->and($daily->getCell('D7')->getValue())->toBe($monday->menu_two)
+            ->and($daily->getCell('C5')->getValue())->toBe('Finances')
+            ->and($daily->getCell('D5')->getValue())->toBe(1)
+            ->and($daily->getCell('C6')->getValue())->toBe('Awa Finance')
+            ->and($daily->getCell('D6')->getValue())->toBe($monday->menu_two)
             ->and($daily->getCell('D4')->getStyle()->getFill()->getStartColor()->getARGB())->toBe('FFFFFF00')
-            ->and($daily->getCell('D7')->getStyle()->getFill()->getStartColor()->getARGB())->toBe('FF92D050')
-            ->and($daily->getCell('B9')->getValue())->toBe('TOTAL = 3')
-            ->and($daily->getCell('C9')->getValue())->toBe('PLATS = 2')
-            ->and($daily->getCell('B10')->getValue())->toBe('MENU 1 : 1')
-            ->and($daily->getCell('B11')->getValue())->toBe('MENU 2 : 1')
-            ->and($daily->getCell('B12')->getValue())->toBe('IMPRÉVUS : 02 PLATS')
+            ->and($daily->getCell('D6')->getStyle()->getFill()->getStartColor()->getARGB())->toBe('FF92D050')
+            ->and($daily->getCell('B8')->getValue())->toBe('TOTAL = 2')
+            ->and($daily->getCell('C8')->getValue())->toBe('PLATS = 2')
+            ->and($daily->getCell('B9')->getValue())->toBe('MENU 1 : 1')
+            ->and($daily->getCell('B10')->getValue())->toBe('MENU 2 : 1')
+            ->and($daily->getCell('B11')->getValue())->toBe('IMPRÉVUS : 02 PLATS')
+            ->and($daily->getCell('D12')->getValue())->toBe(2)
             ->and($daily->getCell('D13')->getValue())->toBe(2)
-            ->and($daily->getCell('D14')->getValue())->toBe(2)
-            ->and($daily->getCell('B15')->getValue())->toBe('TOTAL À COMMANDER')
-            ->and($daily->getCell('D15')->getValue())->toBe(4)
+            ->and($daily->getCell('B14')->getValue())->toBe('TOTAL À COMMANDER')
+            ->and($daily->getCell('D14')->getValue())->toBe(4)
+            ->and(collect($daily->toArray())->flatten()->contains('Celine Administration'))->toBeFalse()
             ->and($daily->getCell('D2')->getValue())->not->toContain('Dessert')
             ->and($workbook->getSheetByName('Récapitulatif'))->toBeNull();
 
@@ -811,4 +812,64 @@ it('offers a fixed department list and merges spelling variants', function () {
         'choices' => [$day->id => '1'],
     ])->assertSessionHasNoErrors();
     expect(MenuRegistration::where('employee_identifier', 'default|employee-dep-guid')->value('department'))->toBe('Administration & Finances');
+});
+
+it('lets managers correct an open week and delete a draft', function () {
+    $manager = createMenuManager();
+    $open = createOpenMenuCampaign();
+    $draft = createOpenMenuCampaign(['status' => 'draft', 'link_token' => str_repeat('d', 64)]);
+    $days = collect(range(0, 4))->map(fn (int $i) => ['menu_one' => 'Riz gras '.$i, 'menu_two' => 'Attiéké '.$i, 'dessert' => 'Banane '.$i])->all();
+
+    $this->actingAs($manager)->get(route('menu.manager.edit', $open))->assertOk()->assertSee('Menu un du jour 1');
+    $this->actingAs($manager)->put(route('menu.manager.update', $open), ['days' => $days])
+        ->assertRedirect(route('menu.manager.campaigns'));
+    expect($open->days()->orderBy('date')->first())->menu_one->toBe('Riz gras 0')->dessert->toBe('Banane 0')
+        ->and($open->days()->orderBy('date')->get()->last()->menu_two)->toBe('Attiéké 4')
+        ->and($open->fresh()->starts_on->toDateString())->toBe('2026-10-19');
+
+    $this->actingAs(User::factory()->create(['menu_eligible' => true]))->put(route('menu.manager.update', $open), ['days' => $days])->assertForbidden();
+
+    $open->update(['status' => 'closed']);
+    $this->actingAs($manager)->get(route('menu.manager.edit', $open))->assertStatus(409);
+
+    $this->actingAs($manager)->delete(route('menu.manager.destroy', $draft))->assertRedirect(route('menu.manager.campaigns'));
+    expect(MenuCampaign::find($draft->id))->toBeNull();
+});
+
+it('reminds on the Friday before a week without closing date, even after an older manual reminder', function () {
+    $this->travelTo(now()->parse('2026-10-16 11:00'));
+    $campaign = createOpenMenuCampaign(['reminder_sent_at' => now()->parse('2026-10-13 09:00')]);
+    $pending = User::factory()->create(['menu_eligible' => true]);
+
+    $this->artisan('intranet:rappels-menus')->assertSuccessful();
+    $this->artisan('intranet:rappels-menus')->assertSuccessful();
+
+    expect($pending->notifications()->count())->toBe(1)
+        ->and($campaign->fresh()->reminder_sent_at->toDateString())->toBe('2026-10-16');
+});
+
+it('skips the automatic reminder when the manager reminded the day before', function () {
+    $this->travelTo(now()->parse('2026-10-16 11:00'));
+    createOpenMenuCampaign(['reminder_sent_at' => now()->parse('2026-10-15 16:00')]);
+    $pending = User::factory()->create(['menu_eligible' => true]);
+
+    $this->artisan('intranet:rappels-menus')->assertSuccessful();
+
+    expect($pending->notifications()->count())->toBe(0);
+});
+
+it('shows the chosen dishes and desserts once registrations are closed', function () {
+    $campaign = createOpenMenuCampaign(['status' => 'closed']);
+    $employee = User::factory()->create(['menu_eligible' => true]);
+    $registration = $campaign->registrations()->create([
+        'user_id' => $employee->id, 'employee_name' => $employee->name,
+        'employee_identifier' => 'local|'.$employee->id, 'department' => 'RH',
+    ]);
+    $registration->choices()->create(['menu_day_id' => $campaign->days()->orderBy('date')->first()->id, 'selected_menu' => 2]);
+
+    $this->actingAs($employee)->get(route('menu.registration.show', $campaign->link_token))
+        ->assertOk()
+        ->assertSee('Menu 2 : Menu deux du jour 1')
+        ->assertSee('Dessert : Fruit du jour 1')
+        ->assertSee('Pas de repas');
 });

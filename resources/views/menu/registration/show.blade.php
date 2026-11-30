@@ -45,7 +45,7 @@
     @endif
 
     @if($canRegister)
-        <form method="POST" action="{{ route('menu.registration.store', $campaign->link_token) }}" class="space-y-5">
+        <form method="POST" action="{{ route('menu.registration.store', $campaign->link_token) }}" class="space-y-5" x-data="{ envoi: false }" @submit="envoi = true">
             @csrf
             <section class="rounded-lg border border-graphite-200 bg-white p-5 sm:p-6" data-tour="menu-departement">
                 <div class="mb-4 flex items-center gap-3">
@@ -95,7 +95,7 @@
                             </span>
                         </div>
                         <div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 sm:p-5">
-                            <label class="group relative flex cursor-pointer rounded-md border border-graphite-200 bg-white p-4 transition-colors hover:border-yellow-400 group-has-[:checked]:border-yellow-500 group-has-[:checked]:bg-yellow-50/60">
+                            <label class="group relative flex cursor-pointer rounded-md border border-graphite-200 bg-white p-4 transition-colors hover:border-yellow-400 has-[:checked]:border-yellow-500 has-[:checked]:bg-yellow-50/60">
                                 <input class="peer sr-only" type="radio" name="choices[{{ $day->id }}]" value="1" @checked((string) old("choices.{$day->id}", $previousChoice) === '1')>
                                 <span class="flex w-full items-start gap-3">
                                     <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-graphite-300 text-transparent transition group-has-[:checked]:border-yellow-600 group-has-[:checked]:bg-yellow-500 group-has-[:checked]:text-white">
@@ -107,7 +107,7 @@
                                     </span>
                                 </span>
                             </label>
-                            <label class="group relative flex cursor-pointer rounded-md border border-graphite-200 bg-white p-4 transition-colors hover:border-green-400 group-has-[:checked]:border-green-600 group-has-[:checked]:bg-green-50/60">
+                            <label class="group relative flex cursor-pointer rounded-md border border-graphite-200 bg-white p-4 transition-colors hover:border-green-400 has-[:checked]:border-green-600 has-[:checked]:bg-green-50/60">
                                 <input class="peer sr-only" type="radio" name="choices[{{ $day->id }}]" value="2" @checked((string) old("choices.{$day->id}", $previousChoice) === '2')>
                                 <span class="flex w-full items-start gap-3">
                                     <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-graphite-300 text-transparent transition group-has-[:checked]:border-green-700 group-has-[:checked]:bg-green-600 group-has-[:checked]:text-white">
@@ -132,8 +132,8 @@
             </div>
             <div data-tour="menu-enregistrer" class="sticky bottom-0 z-20 -mx-4 mt-6 border-t border-graphite-200 bg-white px-4 py-4 sm:static sm:mx-0 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:rounded-lg sm:border sm:px-5">
                 <p class="hidden text-sm text-graphite-500 sm:block">Vous pourrez modifier vos choix tant que les inscriptions sont ouvertes.</p>
-                <button class="bouton-primaire w-full sm:w-auto">
-                    Enregistrer mes choix
+                <button class="bouton-primaire w-full disabled:opacity-60 sm:w-auto" :disabled="envoi">
+                    <span x-text="envoi ? 'Enregistrement...' : 'Enregistrer mes choix'">Enregistrer mes choix</span>
                     <x-icone nom="check" class="h-4 w-4" />
                 </button>
             </div>
@@ -160,6 +160,7 @@
                             <p class="mt-2 text-sm font-semibold text-graphite-900">{{ $day->menu_two }}</p>
                         </div>
                     </div>
+                    <p class="border-t border-graphite-100 px-5 py-3 text-xs text-graphite-500">Dessert : {{ $day->dessert }}</p>
                 </section>
             @endforeach
         </div>
@@ -173,8 +174,9 @@
                     </div>
                 </div>
                 <div class="mt-4 divide-y divide-green-200">
-                    @foreach($registration->choices as $choice)
-                        <p class="py-2 text-sm text-graphite-700"><span class="font-semibold">{{ $choice->day->date->translatedFormat('l d F') }}</span><span class="mx-2 text-graphite-400">·</span>Menu {{ $choice->selected_menu }}</p>
+                    @foreach($campaign->days as $day)
+                        @php($choice = $registration->choices->firstWhere('menu_day_id', $day->id))
+                        <p class="py-2 text-sm text-graphite-700"><span class="font-semibold">{{ $day->date->translatedFormat('l d F') }}</span><span class="mx-2 text-graphite-400">·</span>{{ $choice ? 'Menu '.$choice->selected_menu.' : '.($choice->selected_menu === 1 ? $day->menu_one : $day->menu_two) : 'Pas de repas' }}</p>
                     @endforeach
                 </div>
             </section>

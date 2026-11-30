@@ -70,6 +70,16 @@
                         @else
                             <a href="{{ route('menu.manager.tracking', $campaign) }}" class="inline-flex min-h-10 items-center justify-center rounded-md border border-graphite-300 bg-white px-3.5 py-2 text-sm font-semibold text-graphite-700 transition hover:bg-graphite-50 hover:text-nere-700">Suivi des choix</a>
                         @endif
+                        @if(in_array($campaign->status, ['draft', 'open'], true))
+                            <a href="{{ route('menu.manager.edit', $campaign) }}" class="inline-flex min-h-10 items-center justify-center rounded-md border border-graphite-300 bg-white px-3.5 py-2 text-sm font-semibold text-graphite-700 transition hover:bg-graphite-50 hover:text-nere-700">Modifier</a>
+                        @endif
+                        @if($campaign->status === 'draft')
+                            <form method="POST" action="{{ route('menu.manager.destroy', $campaign) }}" onsubmit="return confirm('Supprimer ce brouillon ?')">
+                                @csrf
+                                @method('DELETE')
+                                <button class="inline-flex min-h-10 items-center justify-center rounded-md px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50">Supprimer</button>
+                            </form>
+                        @endif
                         @if($campaign->status === 'open')
                             <form method="POST" action="{{ route('menu.manager.reminder', $campaign) }}"
                                   onsubmit="return confirm('Envoyer un rappel par e-mail aux employés qui n\'ont pas encore choisi ?')">

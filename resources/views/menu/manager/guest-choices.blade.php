@@ -9,7 +9,7 @@
         <p class="mt-2 text-sm text-graphite-600">{{ $guest->department }} · {{ $campaign->title }}</p>
     </section>
 
-    <form method="POST" action="{{ route('menu.manager.guests.choices.store', [$campaign, $guest]) }}" class="space-y-4">
+    <form method="POST" action="{{ route('menu.manager.guests.choices.store', [$campaign, $guest]) }}" class="space-y-4" x-data="{ envoi: false }" @submit="envoi = true">
         @csrf
         @foreach($campaign->days as $day)
             @php($previousChoice = $registration?->choices->firstWhere('menu_day_id', $day->id)?->selected_menu)
@@ -30,7 +30,7 @@
         @endforeach
         <div class="flex justify-end gap-3">
             <a href="{{ route('menu.manager.tracking', $campaign) }}" class="rounded-md border border-graphite-300 px-4 py-2 text-sm">Annuler</a>
-            <button class="bouton-primaire">Enregistrer les choix</button>
+            <button class="bouton-primaire disabled:opacity-60" :disabled="envoi">Enregistrer les choix</button>
         </div>
     </form>
 @endsection

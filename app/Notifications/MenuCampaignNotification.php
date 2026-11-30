@@ -48,7 +48,8 @@ class MenuCampaignNotification extends Notification implements ShouldQueue
         $menuLines = '';
         foreach ($days as $day) {
             $dateLabel = Carbon::parse($day->date)->locale('fr')->translatedFormat('l d F');
-            $menuLines .= "**{$dateLabel}**\n"
+            // Le résumé est du HTML brut (<pre>) : le Markdown n'y est pas interprété.
+            $menuLines .= '<strong>'.e($dateLabel)."</strong>\n"
                 .'  — Plat 1 : '.e($day->menu_one)."\n"
                 .'  — Plat 2 : '.e($day->menu_two)."\n"
                 .'  — Dessert : '.e($day->dessert)."\n\n";
