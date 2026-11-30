@@ -39,11 +39,14 @@
             @endif
             <a @unless($editing) href="{{ route('intranet.monitor.devices.show', $device) }}" @endunless
                class="flex flex-col items-center gap-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-nere-500" aria-label="{{ $device->name }} : {{ $status->label() }}">
-                <span class="relative flex h-7 w-7 items-center justify-center rounded-full shadow-lg ring-2 sm:h-10 sm:w-10 sm:ring-4 {{ $status->color() }} {{ ($dark ?? false) ? 'ring-graphite-900/60' : 'ring-white/80' }}">
-                    <x-icone :nom="$device->type->iconName()" class="h-3.5 w-3.5 sm:h-5 sm:w-5" />
-                    @if($status === \App\Enums\MonitorStatus::Down)
-                        <span class="absolute inset-0 animate-ping rounded-full bg-red-500 opacity-40" aria-hidden="true"></span>
-                    @endif
+                {{-- Icône 3D du type sur un disque clair ; la pastille donne l'état. --}}
+                <span class="relative flex h-10 w-10 items-center justify-center rounded-full shadow-lg ring-2 sm:h-14 sm:w-14 {{ ($dark ?? false) ? 'bg-graphite-800 ring-graphite-900/60' : 'bg-white ring-white/80' }}">
+                    <img src="{{ asset('images/devices/'.$device->type->value.'.png') }}" alt="" aria-hidden="true" class="h-7 w-7 select-none sm:h-10 sm:w-10" draggable="false">
+                    <span class="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full ring-2 sm:h-4 sm:w-4 {{ $status->color() }} {{ ($dark ?? false) ? 'ring-graphite-900' : 'ring-white' }}" aria-hidden="true">
+                        @if($status === \App\Enums\MonitorStatus::Down)
+                            <span class="absolute inset-0 animate-ping rounded-full bg-red-500 opacity-60"></span>
+                        @endif
+                    </span>
                 </span>
                 <span class="max-w-24 truncate rounded px-1 py-0.5 text-[10px] font-semibold leading-tight shadow-sm sm:max-w-48 sm:px-1.5 sm:text-xs {{ ($dark ?? false) ? 'bg-graphite-900/80 text-white' : 'bg-white/90 text-graphite-900' }}"
                       title="{{ $device->name }}">{{ $device->name }}</span>
