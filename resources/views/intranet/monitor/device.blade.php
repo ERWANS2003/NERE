@@ -45,54 +45,41 @@
         </div>
     </section>
 
-    @if($reference)
-        <section class="mb-6 grid gap-3 sm:grid-cols-3" aria-label="Disponibilité">
-            @foreach($availability as $period => $row)
-                <div class="carte p-4">
-                    <p class="text-sm text-graphite-500">Disponibilité sur {{ $period }}</p>
-                    <p class="mt-1 text-2xl font-bold {{ $row['uptime'] !== null && $row['uptime'] < 99 ? 'text-red-700' : 'text-graphite-900' }}">{{ $row['uptime'] === null ? '-' : number_format($row['uptime'], 2, ',', ' ').' %' }}</p>
-                    <p class="mt-1 text-xs text-graphite-500">
-                        {{ $row['outages'] }} panne(s){{ $row['downtime_minutes'] ? ', '.\App\Services\Monitor\SensorChecks::duration($row['downtime_minutes'] * 60).' au total' : '' }}
-                        @if($row['avg'] !== null) · {{ $reference->name }} moyen {{ $reference->formatValue($row['avg']) }} @endif
-                    </p>
-                </div>
-            @endforeach
-        </section>
-    @endif
-
-    <section class="carte mb-6 overflow-hidden">
+    <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_17rem]">
+    <div class="min-w-0 space-y-6">
+    <section class="carte overflow-hidden">
         <h2 class="border-b border-graphite-100 px-5 py-3 font-semibold text-graphite-900">Capteurs</h2>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead class="bg-graphite-50 text-left text-xs uppercase tracking-wide text-graphite-500">
                     <tr>
-                        <th class="px-5 py-2">État</th>
-                        <th class="px-5 py-2">Capteur</th>
-                        <th class="px-5 py-2">Valeur</th>
-                        <th class="w-56 px-5 py-2">2 jours</th>
-                        <th class="px-5 py-2">Contrôlé</th>
-                        <th class="px-5 py-2"><span class="sr-only">Actions</span></th>
+                        <th class="px-4 py-2">État</th>
+                        <th class="px-4 py-2">Capteur</th>
+                        <th class="px-4 py-2">Valeur</th>
+                        <th class="w-40 px-4 py-2">2 jours</th>
+                        <th class="px-4 py-2">Contrôlé</th>
+                        <th class="px-4 py-2"><span class="sr-only">Actions</span></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-graphite-100">
                     @forelse($device->sensors as $sensor)
                         <tr>
-                            <td class="px-5 py-3"><span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold {{ $sensor->displayStatus()->soft() }}"><span class="h-2 w-2 rounded-full {{ $sensor->displayStatus()->dot() }}"></span>{{ $sensor->displayStatus()->label() }}</span></td>
-                            <td class="px-5 py-3">
+                            <td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold {{ $sensor->displayStatus()->soft() }}"><span class="h-2 w-2 rounded-full {{ $sensor->displayStatus()->dot() }}"></span>{{ $sensor->displayStatus()->label() }}</span></td>
+                            <td class="px-4 py-3">
                                 <a href="{{ route('intranet.monitor.sensors.show', $sensor) }}" class="font-medium text-graphite-900 hover:text-nere-700">{{ $sensor->name }}</a>
                                 <p class="text-sm text-graphite-700">{{ $sensor->last_message ?? 'Pas encore contrôlé' }}</p>
                                 <p class="text-xs text-graphite-400">{{ $sensor->kind->label() }} · {{ $sensor->target() }}</p>
                             </td>
-                            <td class="whitespace-nowrap px-5 py-3 text-base font-semibold tabular-nums text-graphite-900">{{ $sensor->formatValue() }}</td>
-                            <td class="px-5 py-3">
+                            <td class="whitespace-nowrap px-4 py-3 text-base font-semibold tabular-nums text-graphite-900">{{ $sensor->formatValue() }}</td>
+                            <td class="px-4 py-3">
                                 @include('intranet.monitor.partials.chart', ['points' => $sparklines[$sensor->id], 'height' => 32, 'compact' => true, 'label' => $sensor->name.' sur 2 jours', 'unit' => $sensor->unitLabel()])
                             </td>
-                            <td class="whitespace-nowrap px-5 py-3 text-graphite-500">{{ $sensor->checked_at?->diffForHumans() ?? 'jamais' }}</td>
-                            <td class="whitespace-nowrap px-5 py-3 text-right">
+                            <td class="whitespace-nowrap px-4 py-3 text-graphite-500">{{ $sensor->checked_at?->diffForHumans() ?? 'jamais' }}</td>
+                            <td class="whitespace-nowrap px-4 py-3 text-right">
                                 @can('monitor.manage')
                                     <form method="POST" action="{{ route('intranet.monitor.sensors.check', $sensor) }}" class="inline">
                                         @csrf
-                                        <button class="font-medium text-nere-700 hover:underline">Vérifier maintenant</button>
+                                        <button class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-nere-700 hover:bg-nere-50" title="Vérifier maintenant"><x-icone nom="refresh-cw" class="h-4 w-4" /><span class="sr-only">Vérifier maintenant</span></button>
                                     </form>
                                 @endcan
                             </td>
@@ -105,14 +92,6 @@
         </div>
     </section>
 
-    <section class="carte mb-6 p-5" x-data="{ html: '', loading: true, load(refresh = false) { this.loading = true; fetch(@js(route('intranet.monitor.devices.sheet', $device)) + (refresh ? '?actualiser=1' : ''), { headers: { 'X-Requested-With': 'XMLHttpRequest' } }).then(r => r.text()).then(t => { this.html = t; this.loading = false }).catch(() => { this.html = '<p class=&quot;text-sm text-red-700&quot;>Fiche impossible à charger.</p>'; this.loading = false }) } }" x-init="load()">
-        <div class="mb-4 flex items-center justify-between gap-3">
-            <h2 class="font-semibold text-graphite-900">Fiche de l’équipement</h2>
-            <button type="button" class="text-sm font-medium text-nere-700 hover:underline" @click="load(true)" :disabled="loading">Relire maintenant</button>
-        </div>
-        <p class="text-sm text-graphite-500" x-show="loading">Lecture des informations de l’équipement…</p>
-        <div x-show="! loading" x-html="html"></div>
-    </section>
 
     @can('monitor.manage')
     @php
@@ -136,23 +115,6 @@
             ] : []),
         ])->reject(fn ($q) => $device->sensors->contains(fn ($s) => $s->kind->value === $q['kind'] && $s->port === $q['port']));
     @endphp
-    @if($quick->isNotEmpty())
-        <section class="carte mb-4 p-5">
-            <h2 class="mb-3 font-semibold text-graphite-900">Ajout rapide</h2>
-            <div class="flex flex-wrap gap-2">
-                @foreach($quick as $item)
-                    <form method="POST" action="{{ route('intranet.monitor.sensors.store', $device) }}">
-                        @csrf
-                        <input type="hidden" name="quick" value="1">
-                        @foreach($item as $field => $value)
-                            @if($value !== null)<input type="hidden" name="{{ $field }}" value="{{ $value }}">@endif
-                        @endforeach
-                        <button class="rounded-full border border-graphite-300 px-3 py-1.5 text-sm font-medium text-graphite-700 hover:border-nere-300 hover:bg-nere-50 hover:text-nere-700">+ {{ $item['name'] }}{{ $item['port'] && $item['kind'] === 'tcp' ? ' ('.$item['port'].')' : '' }}</button>
-                    </form>
-                @endforeach
-            </div>
-        </section>
-    @endif
 
     <details class="carte p-5" @if($errors->any()) open @endif>
         <summary class="cursor-pointer font-semibold text-graphite-900">Ajouter un autre capteur</summary>
@@ -193,5 +155,52 @@
         </form>
     </details>
     @endcan
+    </div>
+
+    <aside class="min-w-0 space-y-4 xl:sticky xl:top-20">
+        @if($reference)
+            <section class="grid gap-3 sm:grid-cols-3 xl:grid-cols-1" aria-label="Disponibilité">
+                @foreach($availability as $period => $row)
+                    <div class="carte p-4">
+                        <p class="text-sm text-graphite-500">Disponibilité sur {{ $period }}</p>
+                        <p class="mt-1 text-xl font-bold {{ $row['uptime'] !== null && $row['uptime'] < 99 ? 'text-red-700' : 'text-graphite-900' }}">{{ $row['uptime'] === null ? '-' : number_format($row['uptime'], 2, ',', ' ').' %' }}</p>
+                        <p class="mt-1 text-xs text-graphite-500">
+                            {{ $row['outages'] }} panne(s){{ $row['downtime_minutes'] ? ', '.\App\Services\Monitor\SensorChecks::duration($row['downtime_minutes'] * 60).' au total' : '' }}
+                            @if($row['avg'] !== null) · {{ $reference->name }} moyen {{ $reference->formatValue($row['avg']) }} @endif
+                        </p>
+                    </div>
+                @endforeach
+            </section>
+        @endif
+        @can('monitor.manage')
+        @if($quick->isNotEmpty())
+            <section class="carte p-5">
+                <h2 class="mb-3 font-semibold text-graphite-900">Ajout rapide</h2>
+                <div class="flex flex-wrap gap-2">
+                    @foreach($quick as $item)
+                        <form method="POST" action="{{ route('intranet.monitor.sensors.store', $device) }}">
+                            @csrf
+                            <input type="hidden" name="quick" value="1">
+                            @foreach($item as $field => $value)
+                                @if($value !== null)<input type="hidden" name="{{ $field }}" value="{{ $value }}">@endif
+                            @endforeach
+                            <button class="rounded-full border border-graphite-300 px-3 py-1.5 text-sm font-medium text-graphite-700 hover:border-nere-300 hover:bg-nere-50 hover:text-nere-700">+ {{ $item['name'] }}{{ $item['port'] && $item['kind'] === 'tcp' ? ' ('.$item['port'].')' : '' }}</button>
+                        </form>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+        @endcan
+    </aside>
+    </div>
+
+    <section class="carte mt-6 p-5" x-data="{ html: '', loading: true, load(refresh = false) { this.loading = true; fetch(@js(route('intranet.monitor.devices.sheet', $device)) + (refresh ? '?actualiser=1' : ''), { headers: { 'X-Requested-With': 'XMLHttpRequest' } }).then(r => r.text()).then(t => { this.html = t; this.loading = false }).catch(() => { this.html = '<p class=&quot;text-sm text-red-700&quot;>Fiche impossible à charger.</p>'; this.loading = false }) } }" x-init="load()">
+        <div class="mb-4 flex items-center justify-between gap-3">
+            <h2 class="font-semibold text-graphite-900">Fiche de l’équipement</h2>
+            <button type="button" class="text-sm font-medium text-nere-700 hover:underline" @click="load(true)" :disabled="loading">Relire maintenant</button>
+        </div>
+        <p class="text-sm text-graphite-500" x-show="loading">Lecture des informations de l’équipement…</p>
+        <div x-show="! loading" x-html="html"></div>
+    </section>
 
 </x-intranet-layout>

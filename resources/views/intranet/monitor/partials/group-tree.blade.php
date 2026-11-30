@@ -16,19 +16,19 @@
              x-data="{ open: (() => { try { return localStorage.getItem('supervision-groupe-{{ $group->id }}') !== '0' } catch (e) { return true } })() }"
              x-init="$watch('open', v => { try { localStorage.setItem('supervision-groupe-{{ $group->id }}', v ? '1' : '0') } catch (e) {} })"
              x-show="matches($el)">
-        <div class="flex flex-wrap items-center gap-3 bg-graphite-50 py-2.5 pr-5 {{ $depth === 0 ? 'rounded-t-[inherit]' : '' }}" style="padding-left: {{ $indent }}rem">
-            <button type="button" @click="open = ! open" :aria-expanded="(open || q !== '').toString()" class="flex items-center gap-2 text-left font-semibold text-graphite-900">
+        <div class="flex items-center gap-3 bg-graphite-50 py-2.5 pr-3 sm:pr-5 {{ $depth === 0 ? 'rounded-t-[inherit]' : '' }}" style="padding-left: {{ $indent }}rem">
+            <button type="button" @click="open = ! open" :aria-expanded="(open || q !== '').toString()" class="flex shrink-0 items-center gap-2 text-left font-semibold text-graphite-900">
                 <x-icone nom="chevron-right" class="h-4 w-4 shrink-0 text-graphite-500 transition-transform" ::class="(open || q) && 'rotate-90'" />
                 @include('intranet.monitor.partials.badge', ['status' => $groupStatus])
                 <span>{{ $group->name }}</span>
             </button>
-            <span class="text-sm text-graphite-500">
+            <span class="hidden min-w-0 flex-1 truncate text-sm text-graphite-500 sm:block">
                 {{ $allDevices->count() }} équipement(s)
                 @foreach(['down' => 'en panne', 'warning' => 'en avertissement', 'paused' => 'en pause'] as $value => $text)
                     @if($statusCounts[$value] ?? 0) · {{ $statusCounts[$value] }} {{ $text }} @endif
                 @endforeach
             </span>
-            <details class="relative ml-auto">
+            <details class="relative ml-auto shrink-0">
                 <summary class="cursor-pointer list-none rounded-md px-2 py-1 text-sm font-medium text-graphite-600 hover:bg-graphite-100" aria-label="Actions du groupe {{ $group->name }}">Actions ▾</summary>
                 <div class="absolute right-0 z-30 mt-1 w-56 rounded-xl border border-graphite-200 bg-white py-1 text-sm shadow-xl">
                     @can('monitor.manage')
@@ -50,7 +50,7 @@
                         <li class="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5 pr-5 transition hover:bg-graphite-50/70" style="padding-left: {{ $indent + 1.5 }}rem"
                             data-search="{{ \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($device->name.' '.$device->host.' '.$device->type->label())) }}"
                             x-show="! q || $el.dataset.search.includes(norm(q))">
-                            <a href="{{ route('intranet.monitor.devices.show', $device) }}" class="flex w-72 min-w-0 items-center gap-3 hover:text-nere-700">
+                            <a href="{{ route('intranet.monitor.devices.show', $device) }}" class="flex w-full min-w-0 items-center gap-3 hover:text-nere-700 sm:w-64">
                                 @include('intranet.monitor.partials.device-icon', ['type' => $device->type, 'status' => $deviceStatus])
                                 <span class="min-w-0">
                                     <span class="block truncate font-medium text-graphite-900">{{ $device->name }}</span>
