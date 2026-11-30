@@ -23,6 +23,9 @@
                 </p>
                 <div class="mt-6 h-1 w-20 rounded-full bg-or-400"></div>
             </div>
+            <div class="absolute bottom-6 right-10 hidden rounded-3xl bg-white/95 p-3 shadow-xl ring-1 ring-white/40 lg:block">
+                <x-illustration nom="scenes/accueil" class="h-40 w-auto" />
+            </div>
         </div>
         <div aria-hidden="true" class="absolute bottom-0 left-0 h-px w-full bg-linear-to-r from-transparent via-or-400/80 to-transparent"></div>
     </section>
@@ -347,7 +350,7 @@
                         </div>
                     @else
                         <div class="p-10 text-center">
-                            <x-icone nom="file-text" class="w-12 h-12 text-graphite-300 mx-auto mb-3" />
+                            <x-illustration nom="no-records" class="mx-auto mb-3 h-28 w-auto" />
                             <p class="text-graphite-600 mb-1">Aucune demande récente pour le moment</p>
                             <a href="{{ route('intranet.forms.index') }}" class="text-sm text-nere-600 hover:text-nere-700 font-medium">
                                 Faire une nouvelle demande →
@@ -380,7 +383,7 @@
                             <span class="text-[11px] text-graphite-400">{{ $announcement->published_at?->diffForHumans() }}</span>
                         </a>
                     @empty
-                        <p class="text-sm text-graphite-500 text-center py-4">Aucune annonce</p>
+                        <div class="py-4 text-center text-sm text-graphite-500"><x-illustration nom="announcement" class="mx-auto mb-2 h-24 w-auto" /><p>Aucune annonce</p></div>
                     @endforelse
                 </div>
             </div>
@@ -419,7 +422,7 @@
                             </div>
                         </div>
                     @empty
-                        <p class="text-sm text-graphite-500 text-center py-4">Aucun événement à venir</p>
+                        <div class="py-4 text-center text-sm text-graphite-500"><x-illustration nom="error-in-calendar" class="mx-auto mb-2 h-24 w-auto" /><p>Aucun événement à venir</p></div>
                     @endforelse
                 </div>
             </div>

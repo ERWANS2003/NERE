@@ -9,6 +9,7 @@
         <x-intranet.page-header
             title="Base de connaissances"
             description="Des solutions simples aux problèmes courants. Consultez un guide avant d’envoyer un ticket au support."
+            illustration="lecture"
         >
             <x-slot:actions>
                 @if($isManager)
@@ -84,9 +85,7 @@
             @endif
         @else
             <x-card class="p-8 text-center sm:p-10">
-                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-graphite-100 text-graphite-600" aria-hidden="true">
-                    <x-icone nom="search" class="h-6 w-6" />
-                </div>
+                <x-illustration nom="searching-data" class="mx-auto h-36 w-auto" />
                 <h2 class="mt-4 font-semibold text-graphite-900">Aucun guide trouvé</h2>
                 <p class="mt-2 text-sm text-graphite-600">Essayez d’autres mots-clés ou choisissez une autre catégorie.</p>
                 <a href="{{ route('intranet.knowledge-base.index') }}" class="mt-4 inline-flex text-sm font-semibold text-nere-700 hover:underline">

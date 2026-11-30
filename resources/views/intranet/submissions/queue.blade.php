@@ -111,9 +111,7 @@
             </div>
         @else
             <div class="px-6 py-14 text-center">
-                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-graphite-50 text-graphite-400">
-                    <x-icone nom="inbox" class="text-2xl" />
-                </div>
+                <x-illustration nom="empty-box" class="mx-auto h-36 w-auto" />
                 <h2 class="mt-4 text-lg font-semibold text-graphite-900">Aucune demande trouvée</h2>
                 <p class="mt-1 text-sm text-graphite-600">
                     @if(request()->hasAny(['status', 'assignment', 'department']))

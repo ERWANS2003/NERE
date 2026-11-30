@@ -3,7 +3,8 @@
 @section('title', 'Menus ouverts')
 
 @section('content')
-    <section class="mb-8 border-b border-graphite-200 pb-6">
+    <section class="mb-8 flex items-center justify-between gap-6 border-b border-graphite-200 pb-6">
+        <x-illustration nom="scenes/restauration" class="hidden h-32 w-auto shrink-0 lg:block order-last" />
         <div class="max-w-2xl">
             <p class="tag-service">Restauration du personnel</p>
             <h1 class="mt-2 text-3xl font-semibold tracking-tight text-graphite-950 sm:text-4xl">Menus de la semaine</h1>

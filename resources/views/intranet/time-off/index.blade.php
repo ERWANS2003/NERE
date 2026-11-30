@@ -9,6 +9,7 @@
     <x-intranet.page-header
         title="Mes congés"
         description="Consultez vos soldes et suivez vos demandes"
+        illustration="conges"
     >
         <x-slot:actions>
             @if($estApprobateur)
@@ -99,6 +100,7 @@
             </div>
         @else
             <div class="p-10 text-center">
+                <x-illustration nom="come-back-later" class="mx-auto mb-4 h-36 w-auto" />
                 <p class="text-graphite-600 mb-1">Aucune demande pour le moment</p>
                 <a href="{{ route('intranet.time-off.create') }}" class="text-sm text-nere-600 hover:text-nere-700 font-medium">
                     Faire une première demande →

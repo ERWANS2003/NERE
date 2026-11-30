@@ -149,7 +149,7 @@
 
             @if($resources->isEmpty())
                 <div class="bg-white rounded-lg border border-graphite-200 p-12 text-center">
-                    <x-icone nom="file-text" class="w-16 h-16 text-graphite-300 mx-auto mb-4" />
+                    <x-illustration nom="downloading-data" class="mx-auto mb-4 h-36 w-auto" />
                     <p class="text-graphite-600">Aucune ressource ne correspond à votre recherche</p>
                 </div>
             @else

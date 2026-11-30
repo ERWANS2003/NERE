@@ -20,9 +20,12 @@
 <div x-data="notificationsList(@js($notificationsConfig))">
 
     <div class="flex items-center justify-between mb-8">
-        <div>
-            <h1 class="text-3xl font-bold text-graphite-900 mb-2">Notifications</h1>
-            <p class="text-graphite-600">Toutes vos notifications, lues et non lues</p>
+        <div class="flex items-center gap-6">
+            <x-illustration nom="scenes/courriels" class="hidden h-32 w-auto shrink-0 lg:block order-last" />
+            <div>
+                <h1 class="text-3xl font-bold text-graphite-900 mb-2">Notifications</h1>
+                <p class="text-graphite-600">Toutes vos notifications, lues et non lues</p>
+            </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">

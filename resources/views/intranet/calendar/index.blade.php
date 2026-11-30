@@ -20,6 +20,7 @@
             <h1 class="text-3xl font-bold text-graphite-900 mb-2">Calendrier</h1>
             <p class="text-graphite-600">Jours fériés du Burkina Faso, événements globaux et événements de vos départements.</p>
         </div>
+        <x-illustration nom="scenes/agenda" class="hidden h-32 w-auto shrink-0 lg:block sm:order-last" />
         @if($canManageDepartmentEvents)
             <a href="{{ route('intranet.calendar.department-events.index') }}"
                class="inline-flex items-center justify-center gap-2 rounded-lg bg-nere-600 px-4 py-2 text-sm font-semibold text-white hover:bg-nere-700">
@@ -78,7 +79,7 @@
                         </div>
                     </a>
                 @empty
-                    <p class="text-sm text-graphite-500 text-center py-4">Aucun événement à venir</p>
+                    <div class="py-4 text-center text-sm text-graphite-500"><x-illustration nom="error-in-calendar" class="mx-auto mb-2 h-24 w-auto" /><p>Aucun événement à venir</p></div>
                 @endforelse
             </div>
 

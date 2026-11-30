@@ -8,6 +8,7 @@
     <x-intranet.page-header
         title="Formulaires"
         description="Consultez les formulaires publiés et gérez ceux de vos départements."
+        illustration="formulaires"
     >
         <x-slot:actions>
             @if($manageableDepartments->isNotEmpty())
@@ -31,6 +32,7 @@
 
     @if($forms->isEmpty())
         <x-card class="px-6 py-12 text-center">
+            <x-illustration nom="no-records" class="mx-auto mb-4 h-36 w-auto" />
             <h2 class="text-base font-semibold text-graphite-900">Aucun formulaire disponible</h2>
             <p class="mt-2 text-sm text-graphite-600">
                 Les formulaires publiés apparaîtront ici. Les responsables peuvent en créer pour leur département.

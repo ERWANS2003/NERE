@@ -3,6 +3,7 @@
     <x-intranet.page-header
         title="Annonces"
         description="Toutes les annonces et communications de l'entreprise"
+        illustration="annonces"
     >
         <x-slot:actions>
             @can('create', \App\Models\Announcement::class)

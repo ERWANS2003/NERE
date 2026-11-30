@@ -7,13 +7,16 @@
 <x-intranet-layout title="Annuaire" :breadcrumbs="$breadcrumbs">
 
     {{-- En-tête --}}
-    <div class="mb-6">
-        <h1 class="text-3xl font-bold text-graphite-900 mb-2">
-            Annuaire des employés
-        </h1>
-        <p class="text-graphite-600">
-            Trouvez rapidement les coordonnées de vos collègues
-        </p>
+    <div class="mb-6 flex items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-graphite-900 mb-2">
+                Annuaire des employés
+            </h1>
+            <p class="text-graphite-600">
+                Trouvez rapidement les coordonnées de vos collègues
+            </p>
+        </div>
+        <x-illustration nom="scenes/discussion" class="hidden h-32 w-auto shrink-0 lg:block" />
     </div>
 
     {{-- Barre de recherche --}}
@@ -79,7 +82,7 @@
         </div>
     @else
         <div class="bg-white rounded-lg border border-graphite-200 p-12 text-center">
-            <x-icone nom="users" class="w-16 h-16 text-graphite-300 mx-auto mb-4" />
+            <x-illustration nom="location" class="mx-auto mb-4 h-36 w-auto" />
             <p class="text-graphite-600 mb-2">Aucun employé trouvé</p>
             <p class="text-sm text-graphite-500">Essayez de modifier vos critères de recherche</p>
         </div>

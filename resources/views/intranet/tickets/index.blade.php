@@ -14,6 +14,7 @@
     <x-intranet.page-header
         title="Support informatique"
         :description="$isAgent ? 'File des tickets du département IT' : 'Consultez et suivez vos demandes d’assistance'"
+        illustration="support"
     >
         <x-slot:actions>
             <x-button :href="route('intranet.tickets.create')">Créer un ticket</x-button>

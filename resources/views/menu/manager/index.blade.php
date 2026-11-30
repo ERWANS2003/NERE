@@ -120,7 +120,7 @@
             </section>
         @empty
             <div class="rounded-lg border border-graphite-200 bg-white px-6 py-10 text-center">
-                <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-graphite-50 text-graphite-500"><x-icone nom="calendar" class="h-7 w-7" /></span>
+                <x-illustration nom="empty-cart" class="mx-auto h-36 w-auto" />
                 <h3 class="mt-4 font-bold text-graphite-900">Aucune semaine préparée</h3>
                 <p class="mt-1 text-sm text-graphite-600">Créez une semaine pour publier les choix de menus aux employés.</p>
                 <a href="{{ route('menu.manager.create') }}" class="bouton-primaire mt-5 min-h-11 rounded-md">

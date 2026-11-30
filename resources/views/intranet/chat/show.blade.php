@@ -51,7 +51,7 @@
 
             <div x-ref="list" class="flex-1 space-y-1 overflow-y-auto px-5 py-4" aria-live="polite">
                 <template x-if="messages.length === 0">
-                    <p class="py-10 text-center text-sm text-graphite-500">Aucun message pour l'instant. Lancez la discussion !</p>
+                    <div class="py-10 text-center text-sm text-graphite-500"><x-illustration nom="message-sent" class="mx-auto mb-3 h-32 w-auto" /><p>Aucun message pour l'instant. Lancez la discussion !</p></div>
                 </template>
                 <template x-for="(message, index) in messages" :key="message.id">
                     <div>

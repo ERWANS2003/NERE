@@ -80,7 +80,7 @@
         @endif
     @else
         <div class="bg-white rounded-lg border border-graphite-200 p-12 text-center">
-            <x-icone nom="circle-check" class="w-14 h-14 text-graphite-300 mx-auto mb-4" />
+            <x-illustration nom="on-a-break" class="mx-auto mb-4 h-36 w-auto" />
             <p class="text-graphite-600">Aucune demande en attente d'approbation.</p>
         </div>
     @endif
