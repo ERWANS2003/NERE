@@ -14,12 +14,12 @@ use Throwable;
 class SqlBackupStatus
 {
     /**
-     * @return array{installed: bool, error: string|null, plans: list<array<string, mixed>>, executions: list<array<string, mixed>>, disk: array{free: float|null, total: float|null}}
+     * @return array{installed: bool, error: string|null, plans: list<array<string, mixed>>, executions: list<array<string, mixed>>}
      */
     public function report(): array
     {
         $path = (string) config('services.sauvegardes_sql.base');
-        $empty = ['installed' => false, 'error' => null, 'plans' => [], 'executions' => [], 'disk' => $this->disk()];
+        $empty = ['installed' => false, 'error' => null, 'plans' => [], 'executions' => []];
 
         if ($path === '' || ! is_file($path)) {
             return $empty;
@@ -33,15 +33,15 @@ class SqlBackupStatus
             ]);
             $pdo->exec('PRAGMA busy_timeout = 5000');
 
-            $plans = $pdo->query('SELECT p.*, s.nom AS serveur, s.hote FROM plans p JOIN serveurs s ON s.id = p.serveur_id ORDER BY s.nom, p.base')->fetchAll();
+            $plans = $pdo->query('SELECT p.*, s.nom AS serveur, s.hote, c.nom AS copie_sur FROM plans p JOIN serveurs s ON s.id = p.serveur_id LEFT JOIN serveurs c ON c.id = s.copie_vers ORDER BY s.nom, p.base')->fetchAll();
             $plans = array_map(fn (array $plan) => $plan + $this->planState($pdo, $plan), $plans);
 
-            $executions = $pdo->query('SELECT serveur_nom, base, statut, debut, fin, taille, message, declenchee_par FROM executions ORDER BY id DESC LIMIT 30')->fetchAll();
+            $executions = $pdo->query('SELECT serveur_nom, base, statut, debut, fin, taille, copie, message, declenchee_par FROM executions ORDER BY id DESC LIMIT 30')->fetchAll();
         } catch (Throwable $e) {
             return ['error' => $e->getMessage(), 'installed' => true] + $empty;
         }
 
-        return ['installed' => true, 'error' => null, 'plans' => $plans, 'executions' => $executions, 'disk' => $this->disk()];
+        return ['installed' => true, 'error' => null, 'plans' => $plans, 'executions' => $executions];
     }
 
     /**
@@ -81,17 +81,6 @@ class SqlBackupStatus
             'dernier_ok' => $lastOkAt,
             'derniere_taille' => $lastOk['taille'] ?? null,
             'dernier_message' => $message,
-        ];
-    }
-
-    /** @return array{free: float|null, total: float|null} */
-    private function disk(): array
-    {
-        $dir = (string) config('services.sauvegardes_sql.dossier');
-
-        return [
-            'free' => $dir !== '' && is_dir($dir) ? (@disk_free_space($dir) ?: null) : null,
-            'total' => $dir !== '' && is_dir($dir) ? (@disk_total_space($dir) ?: null) : null,
         ];
     }
 }

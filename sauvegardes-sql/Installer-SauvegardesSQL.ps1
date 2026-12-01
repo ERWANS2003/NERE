@@ -8,22 +8,18 @@
       1. Copie le code dans -Destination.
       2. Cree C:\ProgramData\SauvegardesSQL (config.php + base SQLite), reserve aux
          administrateurs, a SYSTEM et au pool IIS ; genere la cle de chiffrement.
-      3. Cree le dossier des .bak et le partage reseau ou les serveurs SQL ecrivent.
-      4. Cree le pool et le site IIS (HTTPS avec le certificat de l'intranet si present).
-      5. Cree la tache planifiee qui lance les sauvegardes (chaque minute, compte SYSTEM).
-    Voir README.md pour les droits a donner cote SQL Server.
+      3. Cree le pool et le site IIS (HTTPS avec le certificat de l'intranet si present).
+      4. Cree la tache planifiee qui lance les sauvegardes (chaque minute, compte SYSTEM).
+    Les .bak restent sur les serveurs SQL (dossier local + copie croisee) : voir README.md pour
+    les dossiers, partages et droits a preparer sur chaque serveur SQL.
 
 .EXAMPLE
-    .\Installer-SauvegardesSQL.ps1 -GroupeAutorise 'CN=GG-Admins-IT,OU=Groupes,DC=neremining,DC=com' -ComptesEcriture 'NEREMINING\SRV-SQL01$','NEREMINING\svc-sql'
+    .\Installer-SauvegardesSQL.ps1 -GroupeAutorise 'CN=GG-Admins-IT,OU=Groupes,DC=neremining,DC=com'
 #>
 [CmdletBinding()]
 param(
     [string]$Destination = 'C:\inetpub\sauvegardes-sql',
-    [string]$DossierSauvegardes = 'D:\SauvegardesSQL',
-    [string]$Partage = 'SauvegardesSQL',
     [string]$GroupeAutorise = '',
-    # Comptes autorises a ecrire les .bak : comptes de service SQL Server ou comptes ordinateurs (SRV-SQL01$).
-    [string[]]$ComptesEcriture = @(),
     [int]$Port = 8444,
     [string]$HostName = 'OUA-NM-INTRANET.neremining.com',
     [string]$Php = '',
@@ -109,11 +105,8 @@ if (Test-Path $config) {
 } else {
     $cle = New-Object byte[] 32
     [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($cle)
-    $partageUnc = "\\$($env:COMPUTERNAME)\$Partage"
     $valeurs = @{
         'cle' = [Convert]::ToBase64String($cle)
-        'dossier_local' = $DossierSauvegardes
-        'dossier_partage' = $partageUnc
         'sqlcmd' = $Sqlcmd
     }
     if ($GroupeAutorise) { $valeurs['groupe_autorise'] = $GroupeAutorise }
@@ -129,27 +122,7 @@ if (Test-Path $config) {
     }
 }
 
-# --- 3. Dossier des sauvegardes et partage ---------------------------------
-Etape "Dossier des sauvegardes : $DossierSauvegardes (partage $Partage)"
-if (-not (Test-Path $DossierSauvegardes)) { New-Item -ItemType Directory -Path $DossierSauvegardes | Out-Null }
-$droits = @('*S-1-5-32-544:(OI)(CI)F', '*S-1-5-18:(OI)(CI)F')
-foreach ($compte in $ComptesEcriture) { $droits += "${compte}:(OI)(CI)M" }
-& icacls.exe $DossierSauvegardes /inheritance:r /grant:r @droits | Out-Null
-if ($LASTEXITCODE -ne 0) { throw "Droits NTFS impossibles a appliquer sur $DossierSauvegardes (compte inconnu ?)." }
-$smb = Get-SmbShare -Name $Partage -ErrorAction SilentlyContinue
-if (-not $smb) {
-    New-SmbShare -Name $Partage -Path $DossierSauvegardes -FullAccess 'BUILTIN\Administrators' | Out-Null
-    Ok "Partage \\$($env:COMPUTERNAME)\$Partage cree"
-}
-foreach ($compte in $ComptesEcriture) {
-    Grant-SmbShareAccess -Name $Partage -AccountName $compte -AccessRight Change -Force | Out-Null
-    Ok "Ecriture autorisee pour $compte"
-}
-if (-not $ComptesEcriture) {
-    Attention 'Aucun compte SQL Server autorise a ecrire : voir README.md, section "Droits cote SQL Server".'
-}
-
-# --- 4. IIS -----------------------------------------------------------------
+# --- 3. IIS -----------------------------------------------------------------
 Etape "Site IIS '$NomSite' (port $Port)"
 $racine = Join-Path $Destination 'public'
 $certificat = $null
@@ -188,7 +161,7 @@ if (-not (Get-NetFirewallRule -DisplayName $regle -ErrorAction SilentlyContinue)
 Restart-WebAppPool -Name $Pool
 Ok $url
 
-# --- 5. Tache planifiee -----------------------------------------------------
+# --- 4. Tache planifiee -----------------------------------------------------
 Etape "Tache planifiee '$Tache'"
 $action = New-ScheduledTaskAction -Execute $Php -Argument "`"$(Join-Path $Destination 'bin\worker.php')`"" -WorkingDirectory $Destination
 $declencheur = New-ScheduledTaskTrigger -Once -At (Get-Date).Date -RepetitionInterval (New-TimeSpan -Minutes 1)

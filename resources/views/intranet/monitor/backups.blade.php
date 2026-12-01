@@ -68,18 +68,16 @@
                 <span class="mt-0.5 block text-xs text-graphite-500">échec, ou rien depuis {{ config('services.sauvegardes_sql.alerte_heures') }} h</span>
             </span>
         </div>
+        @php
+            $serveurs = collect($sql['plans'])->unique('serveur');
+            $sansCopie = $serveurs->whereNull('copie_sur')->count();
+        @endphp
         <div class="carte flex items-start gap-3 p-4">
-            <span class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-graphite-100 text-graphite-600 sm:flex"><x-icone nom="hard-drive" class="h-5 w-5" /></span>
+            <span class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:flex {{ $sansCopie ? 'bg-amber-50 text-amber-700' : 'bg-green-50 text-green-700' }}"><x-icone nom="hard-drive" class="h-5 w-5" /></span>
             <span class="min-w-0">
-                <span class="block text-xs font-semibold uppercase tracking-wide text-graphite-500">Espace libre (SQL)</span>
-                @if($sql['disk']['free'])
-                    @php $pourcent = $sql['disk']['total'] ? 100 * $sql['disk']['free'] / $sql['disk']['total'] : null; @endphp
-                    <span class="mt-0.5 block text-2xl font-bold tabular-nums {{ $pourcent !== null && $pourcent < 10 ? 'text-red-700' : 'text-graphite-900' }}">{{ $taille((int) $sql['disk']['free']) }}</span>
-                    <span class="mt-0.5 block text-xs text-graphite-500">{{ $pourcent !== null ? number_format($pourcent, 0).' % du disque' : '' }}</span>
-                @else
-                    <span class="mt-0.5 block text-2xl font-bold text-graphite-400">-</span>
-                    <span class="mt-0.5 block text-xs text-graphite-500">dossier des sauvegardes absent</span>
-                @endif
+                <span class="block text-xs font-semibold uppercase tracking-wide text-graphite-500">Copies croisées</span>
+                <span class="mt-0.5 block text-2xl font-bold tabular-nums {{ $sansCopie ? 'text-amber-700' : 'text-graphite-900' }}">{{ $serveurs->count() - $sansCopie }} / {{ $serveurs->count() }}</span>
+                <span class="mt-0.5 block text-xs text-graphite-500">{{ $sansCopie ? $sansCopie.' serveur(s) sans copie ailleurs' : 'serveurs copiés sur un autre' }}</span>
             </span>
         </div>
     </section>
@@ -127,6 +125,7 @@
                             <tr>
                                 <th class="px-4 py-2">État</th>
                                 <th class="px-4 py-2">Serveur et base</th>
+                                <th class="px-4 py-2">Copie sur</th>
                                 <th class="px-4 py-2">Chaque jour</th>
                                 <th class="px-4 py-2">Dernière réussite</th>
                                 <th class="px-4 py-2">Taille</th>
@@ -143,6 +142,13 @@
                                         <p class="font-mono text-xs text-graphite-500">{{ $plan['hote'] }}</p>
                                         @if($plan['dernier_message'])
                                             <p class="mt-1 text-xs text-red-700">{{ \Illuminate\Support\Str::limit($plan['dernier_message'], 200) }}</p>
+                                        @endif
+                                    </td>
+                                    <td class="whitespace-nowrap px-4 py-3">
+                                        @if($plan['copie_sur'])
+                                            {{ $plan['copie_sur'] }}
+                                        @else
+                                            <span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">Aucune</span>
                                         @endif
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3 tabular-nums">{{ $plan['heure'] }}</td>
@@ -164,10 +170,10 @@
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-graphite-100 px-5 py-2.5 text-sm last:border-b-0">
                     <span class="w-28 shrink-0 tabular-nums text-graphite-500">{{ \Illuminate\Support\Carbon::parse($execution['debut'])->format('d/m H:i') }}</span>
                     <span class="w-24 shrink-0"><span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $classe }}">{{ $label }}</span></span>
-                    <span class="min-w-0 flex-1 font-medium text-graphite-900">{{ $execution['serveur_nom'] }} / {{ $execution['base'] }}</span>
+                    <span class="min-w-0 flex-1 font-medium text-graphite-900">{{ $execution['serveur_nom'] }} / {{ $execution['base'] }}@if($execution['copie'])<span class="ml-2 text-xs font-normal text-graphite-500">+ copie</span>@endif</span>
                     <span class="tabular-nums text-graphite-600">{{ $taille($execution['taille'] === null ? null : (int) $execution['taille']) }}</span>
                     @if($execution['statut'] === 'erreur' && $execution['message'])
-                        <p class="w-full text-xs text-red-700">{{ \Illuminate\Support\Str::limit($execution['message'], 240) }}</p>
+                        <p class="w-full whitespace-pre-line text-xs text-red-700">{{ \Illuminate\Support\Str::limit($execution['message'], 240) }}</p>
                     @endif
                 </div>
             @empty

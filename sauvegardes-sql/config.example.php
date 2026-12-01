@@ -10,10 +10,8 @@ return [
     // Base SQLite de l'application (serveurs, plans, historique).
     'base' => 'C:\\ProgramData\\SauvegardesSQL\\sauvegardes.sqlite',
 
-    // Dossier des .bak vu par ce serveur (creation des sous-dossiers, taille, suppression).
-    'dossier_local' => 'D:\\SauvegardesSQL',
-    // Meme dossier vu par les serveurs SQL Server (partage reseau ou ils ecrivent les .bak).
-    'dossier_partage' => '\\\\OUA-NM-INTRANET\\SauvegardesSQL',
+    // Les .bak restent sur les serveurs SQL : dossier, partage et serveur de copie se reglent
+    // pour chaque serveur dans l'interface.
 
     // sqlcmd.exe (Microsoft Command Line Utilities for SQL Server).
     'sqlcmd' => 'C:\\Program Files\\Microsoft SQL Server\\Client SDK\\ODBC\\170\\Tools\\Binn\\SQLCMD.EXE',

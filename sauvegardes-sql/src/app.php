@@ -69,6 +69,16 @@ function db(): PDO
         CREATE TABLE IF NOT EXISTS echecs_connexion (ip TEXT NOT NULL, le TEXT NOT NULL);
         SQL);
 
+    // Chaque serveur garde ses sauvegardes sur son disque (dossier) et en recoit d'un autre
+    // sur son partage ; copie_vers designe le serveur qui garde la copie des siennes.
+    $colonnes = ['serveurs' => ['dossier' => 'TEXT', 'partage' => 'TEXT', 'copie_vers' => 'INTEGER'], 'executions' => ['copie' => 'TEXT']];
+    foreach ($colonnes as $table => $ajouts) {
+        $existantes = array_column($pdo->query("PRAGMA table_info($table)")->fetchAll(), 'name');
+        foreach (array_diff_key($ajouts, array_flip($existantes)) as $colonne => $type) {
+            $pdo->exec("ALTER TABLE $table ADD COLUMN $colonne $type");
+        }
+    }
+
     return $pdo;
 }
 
@@ -160,53 +170,68 @@ function nomDossier(string $nom): string
     return trim((string) preg_replace('/[^A-Za-z0-9_.-]+/', '_', $nom), '._') ?: 'sans_nom';
 }
 
-/**
- * Sauvegarde COPY_ONLY (ne casse pas la chaine de sauvegardes des DBA), verifiee par RESTORE VERIFYONLY.
- *
- * @return array{fichier: string, taille: int|null, dossier: string}
- */
-function sauvegarderBase(array $serveur, string $base, bool $compression): array
+function litteralSql(string $texte): string
 {
-    $relatif = nomDossier($serveur['nom']).DIRECTORY_SEPARATOR.nomDossier($base);
-    $dossier = rtrim(config('dossier_local'), '\\/').DIRECTORY_SEPARATOR.$relatif;
-    if (! is_dir($dossier) && ! mkdir($dossier, 0777, true) && ! is_dir($dossier)) {
-        throw new RuntimeException("Impossible de creer le dossier $dossier");
-    }
-    $nomFichier = nomDossier($base).'_'.date('Ymd_His').'.bak';
-    $cible = rtrim(config('dossier_partage'), '\\/').'\\'.$relatif.'\\'.$nomFichier;
-
-    $cheminSql = "N'".str_replace("'", "''", $cible)."'";
-    $baseSql = '['.str_replace(']', ']]', $base).']';
-    $options = 'COPY_ONLY, CHECKSUM, INIT'.($compression ? ', COMPRESSION' : '');
-    sqlcmdOuErreur($serveur, "BACKUP DATABASE $baseSql TO DISK = $cheminSql WITH $options; RESTORE VERIFYONLY FROM DISK = $cheminSql WITH CHECKSUM;");
-
-    $local = $dossier.DIRECTORY_SEPARATOR.$nomFichier;
-    clearstatcache();
-
-    return ['fichier' => $cible, 'taille' => is_file($local) ? filesize($local) : null, 'dossier' => $dossier];
+    return "N'".str_replace("'", "''", $texte)."'";
 }
 
-/** Supprime les .bak plus vieux que la retention, en gardant toujours le plus recent. */
-function purger(string $dossier, int $jours): int
+function chemin(string $dossier, string ...$parties): string
 {
-    $fichiers = glob($dossier.DIRECTORY_SEPARATOR.'*.bak') ?: [];
-    usort($fichiers, fn ($a, $b) => filemtime($b) <=> filemtime($a));
-    $supprimes = 0;
-    foreach (array_slice($fichiers, 1) as $fichier) {
-        if (filemtime($fichier) < time() - $jours * 86400 && unlink($fichier)) {
-            $supprimes++;
-        }
-    }
+    return rtrim($dossier, '\\/').'\\'.implode('\\', $parties);
+}
 
-    return $supprimes;
+/**
+ * Sauvegarde COPY_ONLY (ne casse pas la chaine de sauvegardes des DBA) dans $dossier, vu par le
+ * serveur SQL lui-meme (disque local ou partage d'un autre serveur), verifiee par RESTORE VERIFYONLY.
+ * Le dossier est cree par SQL Server (xp_create_subdir, role sysadmin).
+ *
+ * @return array{fichier: string, taille: int|null}
+ */
+function sauvegarderBase(array $serveur, string $base, bool $compression, string $dossier, string $horodatage): array
+{
+    $fichier = chemin($dossier, nomDossier($base).'_'.$horodatage.'.bak');
+    $cheminSql = litteralSql($fichier);
+    $baseSql = '['.str_replace(']', ']]', $base).']';
+    $options = 'COPY_ONLY, CHECKSUM, INIT'.($compression ? ', COMPRESSION' : '');
+    $sortie = sqlcmdOuErreur($serveur, (string) preg_replace('/\s+/', ' ', 'EXEC master.dbo.xp_create_subdir '.litteralSql($dossier).";
+        BACKUP DATABASE $baseSql TO DISK = $cheminSql WITH $options;
+        RESTORE VERIFYONLY FROM DISK = $cheminSql WITH CHECKSUM;
+        SET NOCOUNT ON;
+        SELECT TOP 1 CAST(COALESCE(s.compressed_backup_size, s.backup_size) AS bigint)
+        FROM msdb.dbo.backupset s JOIN msdb.dbo.backupmediafamily f ON f.media_set_id = s.media_set_id
+        WHERE f.physical_device_name = $cheminSql ORDER BY s.backup_set_id DESC;"));
+    $lignes = array_values(array_filter(array_map('trim', preg_split('/\R/', $sortie)), 'strlen'));
+    $derniere = end($lignes);
+
+    return ['fichier' => $fichier, 'taille' => $derniere !== false && ctype_digit($derniere) ? (int) $derniere : null];
+}
+
+/**
+ * Supprime, sur le serveur SQL, les .bak de $dossier plus vieux que la retention (xp_delete_file).
+ * Appelee juste apres une sauvegarde reussie : la plus recente est donc toujours gardee.
+ */
+function purger(array $serveur, string $dossier, int $jours): ?string
+{
+    $limite = date('Y-m-d\TH:i:s', time() - $jours * 86400);
+    try {
+        sqlcmdOuErreur($serveur, 'EXEC master.dbo.xp_delete_file 0, '.litteralSql($dossier).", N'bak', N'$limite', 0;", 300);
+
+        return null;
+    } catch (Throwable $e) {
+        return 'Nettoyage impossible dans '.$dossier.' : '.$e->getMessage();
+    }
 }
 
 function executerPlan(array $plan, string $declencheePar): void
 {
     $serveur = requete('SELECT * FROM serveurs WHERE id = ?', [$plan['serveur_id']])->fetch();
+    $partenaire = $serveur['copie_vers'] ? (requete('SELECT * FROM serveurs WHERE id = ?', [$serveur['copie_vers']])->fetch() ?: null) : null;
     $debut = maintenant();
     requete('UPDATE plans SET dernier_lancement = ? WHERE id = ?', [$debut, $plan['id']]);
     try {
+        if (blank($serveur['dossier'])) {
+            throw new RuntimeException('Dossier des sauvegardes non renseigne pour ce serveur.');
+        }
         $compression = trim(sqlcmdOuErreur($serveur, "SET NOCOUNT ON; SELECT CAST(SERVERPROPERTY('EngineEdition') AS int);", 60)) !== '4';
         $bases = $plan['base'] === '*' ? basesUtilisateur($serveur) : [$plan['base']];
     } catch (Throwable $e) {
@@ -220,15 +245,41 @@ function executerPlan(array $plan, string $declencheePar): void
         requete('INSERT INTO executions (plan_id, serveur_nom, base, statut, debut, declenchee_par) VALUES (?, ?, ?, ?, ?, ?)',
             [$plan['id'], $serveur['nom'], $base, 'en_cours', maintenant(), $declencheePar]);
         $id = (int) db()->lastInsertId();
+        $horodatage = date('Ymd_His');
+        $notes = [];
         try {
-            $resultat = sauvegarderBase($serveur, $base, $compression);
-            $purges = purger($resultat['dossier'], (int) $plan['retention_jours']);
-            requete('UPDATE executions SET statut = ?, fin = ?, fichier = ?, taille = ?, message = ? WHERE id = ?',
-                ['ok', maintenant(), $resultat['fichier'], $resultat['taille'], $purges ? "$purges ancienne(s) sauvegarde(s) supprimee(s)" : null, $id]);
+            $resultat = sauvegarderBase($serveur, $base, $compression, chemin($serveur['dossier'], nomDossier($base)), $horodatage);
         } catch (Throwable $e) {
             requete('UPDATE executions SET statut = ?, fin = ?, message = ? WHERE id = ?', ['erreur', maintenant(), $e->getMessage(), $id]);
+
+            continue;
         }
+        $notes[] = purger($serveur, chemin($serveur['dossier'], nomDossier($base)), (int) $plan['retention_jours']);
+
+        // Copie croisee : le serveur SQL ecrit une seconde sauvegarde sur le partage du serveur partenaire.
+        $statut = 'ok';
+        $copie = null;
+        if ($partenaire) {
+            $sousDossier = 'Copie-'.nomDossier($serveur['nom']);
+            try {
+                if (blank($partenaire['partage']) || blank($partenaire['dossier'])) {
+                    throw new RuntimeException('dossier ou partage non renseigne pour ce serveur.');
+                }
+                $copie = sauvegarderBase($serveur, $base, $compression, chemin($partenaire['partage'], $sousDossier, nomDossier($base)), $horodatage)['fichier'];
+                $notes[] = purger($partenaire, chemin($partenaire['dossier'], $sousDossier, nomDossier($base)), (int) $plan['retention_jours']);
+            } catch (Throwable $e) {
+                $statut = 'erreur';
+                array_unshift($notes, 'Sauvegarde locale OK, copie vers '.$partenaire['nom'].' impossible : '.$e->getMessage());
+            }
+        }
+        requete('UPDATE executions SET statut = ?, fin = ?, fichier = ?, copie = ?, taille = ?, message = ? WHERE id = ?',
+            [$statut, maintenant(), $resultat['fichier'], $copie, $resultat['taille'], implode("\n", array_filter($notes)) ?: null, $id]);
     }
+}
+
+function blank(mixed $valeur): bool
+{
+    return $valeur === null || trim((string) $valeur) === '';
 }
 
 /** @return array{etat: string, dernier_ok: string|null} etat : ok, erreur, en_cours, retard, jamais */

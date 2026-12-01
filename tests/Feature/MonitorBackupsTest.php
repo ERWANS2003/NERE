@@ -18,12 +18,12 @@ function sqlBackupsDatabase(): string
     $path = tempnam(sys_get_temp_dir(), 'sauv-sql-');
     $pdo = new PDO('sqlite:'.$path);
     $pdo->exec(<<<'SQL'
-        CREATE TABLE serveurs (id INTEGER PRIMARY KEY, nom TEXT NOT NULL UNIQUE, hote TEXT NOT NULL, auth TEXT NOT NULL, utilisateur TEXT, mot_de_passe TEXT, confiance_certificat INTEGER NOT NULL DEFAULT 0, cree_le TEXT NOT NULL);
+        CREATE TABLE serveurs (id INTEGER PRIMARY KEY, nom TEXT NOT NULL UNIQUE, hote TEXT NOT NULL, auth TEXT NOT NULL, utilisateur TEXT, mot_de_passe TEXT, confiance_certificat INTEGER NOT NULL DEFAULT 0, cree_le TEXT NOT NULL, dossier TEXT, partage TEXT, copie_vers INTEGER);
         CREATE TABLE plans (id INTEGER PRIMARY KEY, serveur_id INTEGER NOT NULL, base TEXT NOT NULL, heure TEXT NOT NULL, retention_jours INTEGER NOT NULL, actif INTEGER NOT NULL DEFAULT 1, dernier_jour TEXT, dernier_lancement TEXT, demande_par TEXT, demande_le TEXT);
-        CREATE TABLE executions (id INTEGER PRIMARY KEY, plan_id INTEGER, serveur_nom TEXT NOT NULL, base TEXT NOT NULL, statut TEXT NOT NULL, debut TEXT NOT NULL, fin TEXT, fichier TEXT, taille INTEGER, message TEXT, declenchee_par TEXT NOT NULL);
+        CREATE TABLE executions (id INTEGER PRIMARY KEY, plan_id INTEGER, serveur_nom TEXT NOT NULL, base TEXT NOT NULL, statut TEXT NOT NULL, debut TEXT NOT NULL, fin TEXT, fichier TEXT, taille INTEGER, message TEXT, declenchee_par TEXT NOT NULL, copie TEXT);
         SQL);
     $at = fn (int $hours) => now()->subHours($hours)->format('Y-m-d H:i:s');
-    $pdo->exec("INSERT INTO serveurs (id, nom, hote, auth, cree_le) VALUES (1, 'Sage', 'KAR-SQL-02\\SAGE300ERP', 'windows', '{$at(100)}'), (2, 'Mine', 'KAR-SQL-03\\KARMINE', 'windows', '{$at(100)}')");
+    $pdo->exec("INSERT INTO serveurs (id, nom, hote, auth, cree_le, copie_vers) VALUES (1, 'Sage', 'KAR-SQL-02\\SAGE300ERP', 'windows', '{$at(100)}', 2), (2, 'Mine', 'KAR-SQL-03\\KARMINE', 'windows', '{$at(100)}', NULL)");
     $pdo->exec("INSERT INTO plans (id, serveur_id, base, heure, retention_jours, dernier_lancement) VALUES (1, 1, 'PAIE', '01:00', 14, '{$at(2)}'), (2, 1, '*', '02:00', 7, '{$at(3)}'), (3, 2, 'KARMINE', '03:00', 14, '{$at(50)}')");
     $pdo->exec("INSERT INTO executions (plan_id, serveur_nom, base, statut, debut, fin, taille, message, declenchee_par) VALUES
         (1, 'Sage', 'PAIE', 'ok', '{$at(2)}', '{$at(2)}', 52428800, NULL, 'planificateur'),
@@ -42,7 +42,9 @@ it('shows each SQL Server backup plan with its state to the IT team', function (
         ->assertSee('Sauvegarde de l’intranet')
         ->assertSeeInOrder(['En retard', 'Mine', 'KARMINE', 'Échec', 'Sage', 'toutes les bases', 'OK', 'Sage', 'PAIE', '50,0 Mo'])
         ->assertSee('Cannot open backup device')
-        ->assertSee('Gérer les sauvegardes SQL');
+        ->assertSee('Gérer les sauvegardes SQL')
+        ->assertSee('1 / 2')
+        ->assertSee('1 serveur(s) sans copie ailleurs');
 });
 
 it('says when the SQL backup application is not installed yet', function () {

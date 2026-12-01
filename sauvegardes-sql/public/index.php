@@ -183,10 +183,18 @@ if ($post) {
             $auth = $_POST['auth'] === 'sql' ? 'sql' : 'windows';
             $utilisateurSql = trim((string) ($_POST['utilisateur'] ?? ''));
             $motDePasse = (string) ($_POST['mot_de_passe'] ?? '');
+            $dossier = rtrim(trim((string) ($_POST['dossier'] ?? '')), '\\');
+            $partage = rtrim(trim((string) ($_POST['partage'] ?? '')), '\\');
+            $copieVers = (int) ($_POST['copie_vers'] ?? 0) ?: null;
+            $partenaire = $copieVers ? requete('SELECT * FROM serveurs WHERE id = ?', [$copieVers])->fetch() : null;
             $existant = $id ? requete('SELECT * FROM serveurs WHERE id = ?', [$id])->fetch() : null;
             $erreur = match (true) {
                 $nom === '' || mb_strlen($nom) > 100 => 'Nom obligatoire (100 caracteres maximum).',
                 ! preg_match('/^[A-Za-z0-9._\\\\,:-]{1,200}$/', $hote) => 'Serveur invalide. Exemples : SRV-SQL01, SRV-SQL01\\SAGE, 10.226.70.40,1433.',
+                ! preg_match('/^[A-Za-z]:\\\\[^"*?<>|]*$/', $dossier.'\\') => 'Dossier des sauvegardes invalide. Exemple : E:\\SauvegardesSQL (sur le serveur SQL).',
+                $partage !== '' && ! preg_match('/^\\\\\\\\[^\\\\"*?<>|]+\\\\[^"*?<>|]+$/', $partage) => 'Partage invalide. Exemple : \\\\KAR-SQL-03\\SauvegardesSQL$',
+                $copieVers !== null && ($copieVers === $id || ! $partenaire) => 'Serveur de copie invalide.',
+                $partenaire && blank($partenaire['partage']) => 'Le serveur de copie '.$partenaire['nom'].' n\'a pas de partage : renseignez-le d\'abord.',
                 $auth === 'sql' && $utilisateurSql === '' => 'Utilisateur SQL obligatoire.',
                 $auth === 'sql' && $motDePasse === '' && empty($existant['mot_de_passe']) => 'Mot de passe SQL obligatoire.',
                 (bool) requete('SELECT 1 FROM serveurs WHERE nom = ? AND id <> ?', [$nom, $id])->fetchColumn() => 'Un serveur porte deja ce nom.',
@@ -197,11 +205,11 @@ if ($post) {
                 rediriger('serveur', $id ? ['id' => $id] : []);
             }
             $secret = $auth !== 'sql' ? null : ($motDePasse !== '' ? chiffrer($motDePasse) : $existant['mot_de_passe']);
-            $valeurs = [$nom, $hote, $auth, $auth === 'sql' ? $utilisateurSql : null, $secret, isset($_POST['confiance_certificat']) ? 1 : 0];
+            $valeurs = [$nom, $hote, $auth, $auth === 'sql' ? $utilisateurSql : null, $secret, isset($_POST['confiance_certificat']) ? 1 : 0, $dossier, $partage ?: null, $copieVers];
             if ($existant) {
-                requete('UPDATE serveurs SET nom = ?, hote = ?, auth = ?, utilisateur = ?, mot_de_passe = ?, confiance_certificat = ? WHERE id = ?', [...$valeurs, $id]);
+                requete('UPDATE serveurs SET nom = ?, hote = ?, auth = ?, utilisateur = ?, mot_de_passe = ?, confiance_certificat = ?, dossier = ?, partage = ?, copie_vers = ? WHERE id = ?', [...$valeurs, $id]);
             } else {
-                requete('INSERT INTO serveurs (nom, hote, auth, utilisateur, mot_de_passe, confiance_certificat, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?)', [...$valeurs, maintenant()]);
+                requete('INSERT INTO serveurs (nom, hote, auth, utilisateur, mot_de_passe, confiance_certificat, dossier, partage, copie_vers, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [...$valeurs, maintenant()]);
                 $id = (int) db()->lastInsertId();
             }
             flash('ok', 'Serveur enregistre. Testez la connexion avant de creer un plan.');
@@ -213,8 +221,10 @@ if ($post) {
                 $infos = sqlcmdOuErreur($serveur, "SET NOCOUNT ON; SELECT CAST(@@SERVERNAME AS nvarchar(128)) + ' | ' + CAST(SERVERPROPERTY('Edition') AS nvarchar(128)) + ' | ' + CAST(SERVERPROPERTY('ProductVersion') AS nvarchar(128));", 30);
                 $bases = basesUtilisateur($serveur);
                 [$code, $comptes] = sqlcmd($serveur, "SET NOCOUNT ON; SELECT servicename + ' : ' + service_account FROM sys.dm_server_services;", 30);
+                $partenaire = $serveur['copie_vers'] ? requete('SELECT * FROM serveurs WHERE id = ?', [$serveur['copie_vers']])->fetch() : null;
+                $cibles = $serveur['dossier'].($partenaire ? ' et '.$partenaire['partage'] : '');
                 $details = "Serveur : $infos\n\nBases utilisateur (".count($bases).") :\n  ".(implode("\n  ", $bases) ?: '(aucune)')
-                    ."\n\nCompte(s) de service SQL Server, qui doivent pouvoir ecrire dans ".config('dossier_partage')." :\n  "
+                    ."\n\nCompte(s) de service SQL Server, qui doivent pouvoir ecrire dans $cibles :\n  "
                     .($code === 0 ? str_replace("\n", "\n  ", $comptes) : '(non lisible avec ce compte : droit VIEW SERVER STATE requis)');
                 flash('ok', 'Connexion reussie.', $details);
             } catch (Throwable $e) {
@@ -273,7 +283,11 @@ $etiquettes = ['ok' => 'OK', 'erreur' => 'Echec', 'en_cours' => 'En cours', 'ret
 if ($page === 'serveur') {
     $id = (int) ($_GET['id'] ?? 0);
     $s = $id ? requete('SELECT * FROM serveurs WHERE id = ?', [$id])->fetch() : null;
-    $s = $s ?: ['id' => 0, 'nom' => '', 'hote' => '', 'auth' => 'windows', 'utilisateur' => '', 'mot_de_passe' => null, 'confiance_certificat' => 1];
+    $s = $s ?: ['id' => 0, 'nom' => '', 'hote' => '', 'auth' => 'windows', 'utilisateur' => '', 'mot_de_passe' => null, 'confiance_certificat' => 1, 'dossier' => 'E:\\SauvegardesSQL', 'partage' => '', 'copie_vers' => null];
+    $optionsCopie = '<option value="">Aucune copie</option>';
+    foreach (requete('SELECT id, nom, partage FROM serveurs WHERE id <> ? ORDER BY nom', [$s['id']])->fetchAll() as $autre) {
+        $optionsCopie .= '<option value="'.$autre['id'].'"'.($autre['id'] === $s['copie_vers'] ? ' selected' : '').'>'.e($autre['nom']).($autre['partage'] ? '' : ' (pas de partage)').'</option>';
+    }
     $actions = $s['id'] ? '
         <div class="actions">
             <form method="post" action="index.php?p=serveur_tester">'.csrf().'<input type="hidden" name="id" value="'.$s['id'].'"><button class="secondaire">Tester la connexion</button></form>
@@ -292,8 +306,14 @@ if ($page === 'serveur') {
                 <label>Utilisateur SQL <input name="utilisateur" value="'.e($s['utilisateur']).'" autocomplete="off"></label>
                 <label>Mot de passe SQL <input type="password" name="mot_de_passe" autocomplete="new-password" placeholder="'.($s['mot_de_passe'] ? 'Laisser vide pour conserver' : '').'"></label>
             </fieldset>
+            <fieldset><legend>Emplacement des sauvegardes</legend>
+                <label>Dossier sur ce serveur SQL <input name="dossier" value="'.e($s['dossier']).'" required placeholder="E:\SauvegardesSQL"></label>
+                <label>Partage de ce dossier, ou les autres serveurs deposent leurs copies <input name="partage" value="'.e($s['partage']).'" placeholder="\\\\KAR-SQL-03\SauvegardesSQL$"></label>
+                <label>Copie de ses sauvegardes sur <select name="copie_vers">'.$optionsCopie.'</select></label>
+                <p class="aide">Chaque base est sauvegardee dans ce dossier, puis une seconde fois sur le partage du serveur choisi, dans <code>Copie-&lt;nom&gt;</code>. Les fichiers ne quittent pas le reseau local des serveurs SQL.</p>
+            </fieldset>
             <label class="ligne"><input type="checkbox" name="confiance_certificat"'.($s['confiance_certificat'] ? ' checked' : '').'> Accepter le certificat auto-signe du serveur (option -C de sqlcmd)</label>
-            <p class="aide">Le compte doit avoir le role <code>db_backupoperator</code> sur chaque base (ou <code>sysadmin</code>).</p>
+            <p class="aide">Le compte doit avoir le role <code>sysadmin</code> : il cree les dossiers et supprime les anciennes sauvegardes sur les serveurs SQL.</p>
             <button>Enregistrer</button>
         </form>'.$actions);
 }
@@ -349,8 +369,9 @@ foreach ($plans as $p) {
 }
 
 $lignesServeurs = '';
-foreach (requete('SELECT * FROM serveurs ORDER BY nom')->fetchAll() as $s) {
+foreach (requete('SELECT s.*, c.nom AS copie_nom FROM serveurs s LEFT JOIN serveurs c ON c.id = s.copie_vers ORDER BY s.nom')->fetchAll() as $s) {
     $lignesServeurs .= '<tr><td>'.e($s['nom']).'</td><td><code>'.e($s['hote']).'</code></td>
+        <td><code>'.e($s['dossier'] ?? '-').'</code></td><td>'.($s['copie_nom'] ? e($s['copie_nom']) : '<span class="etat retard">Aucune</span>').'</td>
         <td>'.($s['auth'] === 'sql' ? 'SQL : '.e($s['utilisateur']) : 'Windows').'</td>
         <td class="actions"><a href="index.php?p=serveur&amp;id='.$s['id'].'">Modifier / tester</a> <a href="index.php?p=plan&amp;serveur_id='.$s['id'].'">Ajouter un plan</a></td></tr>';
 }
@@ -362,7 +383,7 @@ foreach (requete('SELECT * FROM executions ORDER BY id DESC LIMIT 100')->fetchAl
         <td>'.e($x['debut']).'</td><td>'.e($x['serveur_nom']).'</td><td>'.e($x['base'] === '*' ? 'Toutes' : $x['base']).'</td>
         <td><span class="etat '.e($x['statut']).'">'.e($etiquettes[$x['statut']] ?? $x['statut']).'</span></td>
         <td>'.$duree.'</td><td>'.tailleLisible($x['taille'] === null ? null : (int) $x['taille']).'</td>
-        <td class="message">'.($x['fichier'] ? '<code>'.e($x['fichier']).'</code><br>' : '').e($x['message']).'</td>
+        <td class="message">'.($x['fichier'] ? '<code>'.e($x['fichier']).'</code><br>' : '').($x['copie'] ? 'Copie : <code>'.e($x['copie']).'</code><br>' : '').nl2br(e($x['message'])).'</td>
         <td>'.e($x['declenchee_par']).'</td></tr>';
 }
 
@@ -375,12 +396,12 @@ afficher('Tableau de bord', '
     </section>
     <section>
         <div class="titre"><h2>Serveurs SQL Server</h2><a class="bouton" href="index.php?p=serveur">Ajouter un serveur</a></div>
-        <div class="tableau"><table><thead><tr><th>Nom</th><th>Serveur</th><th>Authentification</th><th></th></tr></thead>
-        <tbody>'.($lignesServeurs ?: '<tr><td colspan="4" class="vide">Aucun serveur.</td></tr>').'</tbody></table></div>
+        <div class="tableau"><table><thead><tr><th>Nom</th><th>Serveur</th><th>Dossier</th><th>Copie sur</th><th>Authentification</th><th></th></tr></thead>
+        <tbody>'.($lignesServeurs ?: '<tr><td colspan="6" class="vide">Aucun serveur.</td></tr>').'</tbody></table></div>
     </section>
     <section>
         <h2>Historique (100 dernieres)</h2>
         <div class="tableau"><table><thead><tr><th>Debut</th><th>Serveur</th><th>Base</th><th>Etat</th><th>Duree</th><th>Taille</th><th>Fichier / message</th><th>Par</th></tr></thead>
         <tbody>'.($lignesHistorique ?: '<tr><td colspan="8" class="vide">Aucune sauvegarde pour l\'instant.</td></tr>').'</tbody></table></div>
-        <p class="aide">Dossier des sauvegardes : <code>'.e(config('dossier_partage')).'</code>. Heures en UTC.</p>
+        <p class="aide">Chaque serveur garde ses sauvegardes sur son disque, et une copie chez le serveur choisi. Heures en UTC.</p>
     </section>');
