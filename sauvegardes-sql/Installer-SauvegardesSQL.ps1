@@ -121,6 +121,15 @@ if (Test-Path $config) {
         Attention "Indiquez le DN du groupe AD autorise dans 'groupe_autorise' de $config"
     }
 }
+# L'intranet affiche l'etat des sauvegardes : son pool lit la base SQLite (en WAL, la lecture
+# ecrit le fichier -shm), mais pas config.php qui contient la cle de chiffrement.
+if ($siteIntranet) {
+    $poolIntranet = "IIS AppPool\$($siteIntranet.applicationPool)"
+    & icacls.exe $Donnees /grant "${poolIntranet}:(OI)(CI)M" | Out-Null
+    & icacls.exe $config /deny "${poolIntranet}:(R)" | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Droits du pool de l'intranet impossibles a appliquer sur $Donnees." }
+    Ok "Lecture de l'etat des sauvegardes autorisee pour $poolIntranet (sauf config.php)"
+}
 
 # --- 3. IIS -----------------------------------------------------------------
 Etape "Site IIS '$NomSite' (port $Port)"
