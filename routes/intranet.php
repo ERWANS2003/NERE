@@ -15,6 +15,7 @@ use App\Http\Controllers\Intranet\FeedbackController;
 use App\Http\Controllers\Intranet\FormController;
 use App\Http\Controllers\Intranet\KnowledgeBaseController;
 use App\Http\Controllers\Intranet\MonitorController;
+use App\Http\Controllers\Intranet\MonitorBackupController;
 use App\Http\Controllers\Intranet\MonitorExtrasController;
 use App\Http\Controllers\Intranet\NotificationController;
 use App\Http\Controllers\Intranet\PushSubscriptionController;
@@ -154,6 +155,7 @@ Route::middleware(['auth', 'active'])->prefix('intranet')->name('intranet.')->gr
         Route::get('/cartes/{map}/ecran', [MonitorExtrasController::class, 'mapScreen'])->name('maps.screen');
         Route::get('/cartes/{map}/fond', [MonitorExtrasController::class, 'mapBackground'])->name('maps.background');
         Route::get('/rapports', [MonitorExtrasController::class, 'report'])->name('reports');
+        Route::get('/sauvegardes', MonitorBackupController::class)->name('backups');
         Route::get('/decouverte', [MonitorExtrasController::class, 'discovery'])->name('discovery');
         Route::post('/decouverte', [MonitorExtrasController::class, 'startDiscovery'])->name('discovery.store')->middleware('can:monitor.manage');
         Route::get('/decouverte/{discovery}', [MonitorExtrasController::class, 'showDiscovery'])->name('discovery.show');

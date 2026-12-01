@@ -37,6 +37,14 @@ return [
         'queue' => env('TICKET_AI_QUEUE', 'ai'),
     ],
 
+    // Application « Sauvegardes SQL Server » (sauvegardes-sql/), lue par l'intranet.
+    'sauvegardes_sql' => [
+        'base' => env('SAUVEGARDES_SQL_DB', 'C:\ProgramData\SauvegardesSQL\sauvegardes.sqlite'),
+        'dossier' => env('SAUVEGARDES_SQL_DOSSIER', 'C:\SauvegardesSQL'),
+        'url' => env('SAUVEGARDES_SQL_URL', 'https://OUA-NM-INTRANET.neremining.com:8444'),
+        'alerte_heures' => (int) env('SAUVEGARDES_SQL_ALERTE_HEURES', 36),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

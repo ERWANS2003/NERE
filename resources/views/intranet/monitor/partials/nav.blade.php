@@ -3,6 +3,7 @@
         ['intranet.monitor.index', 'Vue d’ensemble', 'layout-dashboard', ['intranet.monitor.index', 'intranet.monitor.devices.*', 'intranet.monitor.sensors.*', 'intranet.monitor.groups.*']],
         ['intranet.monitor.maps', 'Cartes', 'map', ['intranet.monitor.maps*']],
         ['intranet.monitor.reports', 'Rapports', 'chart-column', ['intranet.monitor.reports']],
+        ['intranet.monitor.backups', 'Sauvegardes', 'database', ['intranet.monitor.backups']],
         ['intranet.monitor.logs', 'Journal', 'scroll-text', ['intranet.monitor.logs']],
         ['intranet.monitor.discovery', 'Découverte automatique', 'radar', ['intranet.monitor.discovery*']],
     ] as [$route, $label, $icon, $patterns])

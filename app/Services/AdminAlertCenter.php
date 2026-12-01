@@ -20,6 +20,7 @@ class AdminAlertCenter
             'ldap' => ['route' => 'admin.settings', 'anchor' => 'ldap', 'severity' => 'critical'],
             'backup' => ['route' => 'admin.health', 'anchor' => 'sante-sauvegarde', 'severity' => 'critical'],
             'disk' => ['route' => 'admin.health', 'anchor' => 'sante-disque', 'severity' => 'critical'],
+            'sql_backups' => ['route' => 'intranet.monitor.backups', 'anchor' => 'top', 'severity' => 'critical'],
         ];
 
         foreach ($health->problems($report) as $key => $message) {

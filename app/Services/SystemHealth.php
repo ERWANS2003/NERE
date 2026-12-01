@@ -37,6 +37,9 @@ class SystemHealth
 
         $ldapError = AppSetting::value('ldap_last_sync_error');
 
+        $sql = app(SqlBackupStatus::class)->report();
+        $sqlFailing = collect($sql['plans'])->where('actif', 1)->whereIn('etat', ['erreur', 'retard'])->count();
+
         return [
             'scheduler' => [
                 'last_run' => $schedulerLastRun,
@@ -61,6 +64,11 @@ class SystemHealth
                     && $backup['ok'] === true
                     && Carbon::parse($backup['date'])->gt(now()->subHours(36)),
             ],
+            'sql_backups' => [
+                'installed' => $sql['installed'],
+                'failing' => $sqlFailing,
+                'ok' => $sql['error'] === null && $sqlFailing === 0,
+            ],
             'disk' => [
                 'free' => $diskFree ?: null,
                 'total' => $diskTotal ?: null,
@@ -83,6 +91,7 @@ class SystemHealth
             'queue' => 'Des envois sont en échec ou bloqués dans la file d’attente.',
             'ldap' => 'La dernière synchronisation Active Directory a échoué.',
             'backup' => 'Aucune sauvegarde réussie depuis plus de 36 h.',
+            'sql_backups' => 'Des sauvegardes SQL Server sont en échec ou en retard.',
             'disk' => 'Moins de 10 % d’espace disque libre.',
         ];
 
