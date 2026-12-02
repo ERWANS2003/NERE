@@ -21,6 +21,7 @@ class AdminAlertCenter
             'backup' => ['route' => 'admin.health', 'anchor' => 'sante-sauvegarde', 'severity' => 'critical'],
             'disk' => ['route' => 'admin.health', 'anchor' => 'sante-disque', 'severity' => 'critical'],
             'sql_backups' => ['route' => 'intranet.monitor.backups', 'anchor' => 'top', 'severity' => 'critical'],
+            'website_backup' => ['route' => 'intranet.monitor.backups', 'anchor' => 'site', 'severity' => 'critical'],
         ];
 
         foreach ($health->problems($report) as $key => $message) {

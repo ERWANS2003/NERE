@@ -70,6 +70,11 @@ chaque nuit à 2 h 30) lance `C:\Scripts\Sauvegarde\Sauvegarder-Site.ps1`, copie
 
 (plus `-Copie "\\OUA-NM-INTRANET.neremining.com\SauvegardesSite$"` une fois la copie croisée réparée).
 
+Côté intranet, la commande `intranet:etat-sauvegarde-site` (planifiée chaque heure, sous
+SYSTEM) relève la dernière archive du site reçue dans `C:\Backups\Copie-Site` et l'affiche dans
+**Supervision réseau > Sauvegardes**. Une fois qu'une première copie est arrivée, plus de 36 h
+sans nouvelle copie remonte dans **Santé du serveur** et déclenche l'alerte habituelle.
+
 L'archive `site_AAAAMMJJ_HHmmss.zip` contient la base `nere_website_db`, `storage\app`
 (images et documents du site) et le `.env`. Son état est écrit dans
 `C:\inetpub\wwwroot\nere_website\storage\app\sauvegarde-statut.json`. La restauration suit

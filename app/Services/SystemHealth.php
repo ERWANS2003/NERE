@@ -17,6 +17,9 @@ class SystemHealth
 
     public const BACKUP_STATUS_FILE = 'sauvegarde-statut.json';
 
+    /** Écrit par intranet:etat-sauvegarde-site. */
+    public const WEBSITE_BACKUP_STATUS_FILE = 'sauvegarde-site-statut.json';
+
     /**
      * @return array<string, array<string, mixed>>
      */
@@ -31,6 +34,9 @@ class SystemHealth
 
         $backupFile = storage_path('app/'.self::BACKUP_STATUS_FILE);
         $backup = is_file($backupFile) ? json_decode((string) file_get_contents($backupFile), true) : null;
+
+        $siteFile = storage_path('app/'.self::WEBSITE_BACKUP_STATUS_FILE);
+        $site = is_file($siteFile) ? json_decode((string) file_get_contents($siteFile), true) : null;
 
         $diskFree = @disk_free_space(base_path());
         $diskTotal = @disk_total_space(base_path());
@@ -64,6 +70,11 @@ class SystemHealth
                     && $backup['ok'] === true
                     && Carbon::parse($backup['date'])->gt(now()->subHours(36)),
             ],
+            // Pas d'alerte tant qu'aucune copie du site n'est jamais arrivée (copie croisée pas encore active).
+            'website_backup' => [
+                'status' => $site,
+                'ok' => empty($site['date']) || Carbon::parse($site['date'])->gt(now()->subHours(36)),
+            ],
             'sql_backups' => [
                 'installed' => $sql['installed'],
                 'failing' => $sqlFailing,
@@ -91,6 +102,7 @@ class SystemHealth
             'queue' => 'Des envois sont en échec ou bloqués dans la file d’attente.',
             'ldap' => 'La dernière synchronisation Active Directory a échoué.',
             'backup' => 'Aucune sauvegarde réussie depuis plus de 36 h.',
+            'website_backup' => 'Aucune sauvegarde du site web reçue depuis plus de 36 h.',
             'sql_backups' => 'Des sauvegardes SQL Server sont en échec ou en retard.',
             'disk' => 'Moins de 10 % d’espace disque libre.',
         ];

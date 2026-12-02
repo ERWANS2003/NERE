@@ -44,6 +44,12 @@ return [
         'alerte_heures' => (int) env('SAUVEGARDES_SQL_ALERTE_HEURES', 36),
     ],
 
+    // Archives du site web reçues par copie croisée (docs/SAUVEGARDE.md).
+    'sauvegarde_site' => [
+        'copies' => env('SAUVEGARDE_SITE_COPIES', 'C:\\Backups\\Copie-Site'),
+        'prefixe' => 'site',
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

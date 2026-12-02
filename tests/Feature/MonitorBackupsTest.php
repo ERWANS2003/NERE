@@ -72,3 +72,40 @@ it('reports failing or late SQL backups as a server health problem', function ()
 
     expect(app(SystemHealth::class)->problems())->not->toHaveKey('sql_backups');
 });
+
+it('records the latest website backup received by cross copy', function () {
+    $dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'copie-site-'.uniqid();
+    mkdir($dir);
+    file_put_contents($dir.'/site_20261130_023000.zip', str_repeat('a', 1024));
+    touch($dir.'/site_20261130_023000.zip', now()->subDays(2)->timestamp);
+    file_put_contents($dir.'/site_20261201_023000.zip', str_repeat('b', 2048));
+    touch($dir.'/site_20261201_023000.zip', now()->subHours(3)->timestamp);
+    config(['services.sauvegarde_site.copies' => $dir]);
+
+    $this->artisan('intranet:etat-sauvegarde-site')->assertSuccessful();
+
+    $status = json_decode(file_get_contents(storage_path('app/'.SystemHealth::WEBSITE_BACKUP_STATUS_FILE)), true);
+    expect($status)->fichier->toBe('site_20261201_023000.zip')->nombre->toBe(2)
+        ->and(app(SystemHealth::class)->report()['website_backup']['ok'])->toBeTrue();
+
+    $this->actingAs(backupsItTechnician())
+        ->get(route('intranet.monitor.backups'))
+        ->assertOk()
+        ->assertSee('Sauvegarde du site web')
+        ->assertSee('Archives conservées ici');
+});
+
+it('raises a health problem only once a website copy has arrived and then stops', function () {
+    $file = storage_path('app/'.SystemHealth::WEBSITE_BACKUP_STATUS_FILE);
+
+    file_put_contents($file, json_encode(['verifie_le' => now()->toIso8601String(), 'date' => null, 'nombre' => 0, 'dossier_lisible' => true]));
+    expect(app(SystemHealth::class)->problems())->not->toHaveKey('website_backup');
+    $this->actingAs(backupsItTechnician())->get(route('intranet.monitor.backups'))->assertSee('la copie croisée n’est pas encore active');
+
+    file_put_contents($file, json_encode(['verifie_le' => now()->toIso8601String(), 'date' => now()->subHours(40)->toIso8601String(), 'fichier' => 'site_x.zip', 'taille_mo' => 1.2, 'nombre' => 3]));
+    expect(app(SystemHealth::class)->problems())->toHaveKey('website_backup');
+});
+
+afterEach(function () {
+    @unlink(storage_path('app/'.SystemHealth::WEBSITE_BACKUP_STATUS_FILE));
+});
