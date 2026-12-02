@@ -7,6 +7,8 @@ use App\Models\Department;
 use App\Models\User;
 
 it('shows global and own-department calendar events but hides other department events', function () {
+    // La recherche ne garde que les événements du mois écoulé et à venir : date figée.
+    $this->travelTo('2026-11-02 08:00');
     $department = Department::factory()->create();
     $otherDepartment = Department::factory()->create();
     $departmentMember = User::factory()->withRole($department, DepartmentRole::User)->create();
