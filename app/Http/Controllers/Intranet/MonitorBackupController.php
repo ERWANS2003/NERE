@@ -12,11 +12,8 @@ class MonitorBackupController extends Controller
 {
     public function __invoke(SystemHealth $health, SqlBackupStatus $sql): View
     {
-        $report = $health->report();
-
         return view('intranet.monitor.backups', [
-            'intranet' => $report['backup'],
-            'site' => $report['website_backup'],
+            'intranet' => $health->report()['backup'],
             'sql' => $sql->report(),
         ]);
     }

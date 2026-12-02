@@ -29,7 +29,7 @@
 <x-intranet-layout title="Sauvegardes" :breadcrumbs="$breadcrumbs">
     <x-intranet.page-header
         title="Supervision réseau"
-        description="Sauvegardes de l'intranet, du site web et des bases SQL Server du réseau : dernières réussites, échecs et retards.">
+        description="Sauvegarde de l'intranet et des bases SQL Server du réseau : dernières réussites, échecs et retards.">
         @if($sql['installed'])
             <x-slot:actions>
                 <a href="{{ config('services.sauvegardes_sql.url') }}" target="_blank" rel="noopener" class="bouton-secondaire">
@@ -98,35 +98,6 @@
             @endif
         @else
             <p class="mt-3 text-sm text-red-700">Aucune sauvegarde enregistrée : vérifiez la tâche planifiée « Backup ITSM Néré Mining ».</p>
-        @endif
-    </section>
-
-    {{-- Site web : sa sauvegarde arrive ici par copie croisée --}}
-    @php
-        $siteStatus = $site['status'];
-        $siteRecu = ! empty($siteStatus['date']);
-    @endphp
-    <section id="site" class="carte mb-6 border-l-4 {{ ! $siteRecu ? 'border-l-amber-500' : ($site['ok'] ? 'border-l-green-500' : 'border-l-red-500') }} p-5">
-        <h2 class="flex items-center gap-2 font-semibold text-graphite-900"><x-icone nom="building-2" class="h-4 w-4 text-graphite-500" /> Sauvegarde du site web</h2>
-        <p class="mt-1 text-sm text-graphite-600">Chaque nuit à 2 h 30 sur OUA-NM-WEBSITE, puis copiée sur ce serveur. L’état est relevé toutes les heures.</p>
-        @if($siteRecu)
-            <dl class="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-                <div><dt class="inline text-graphite-500">Dernière reçue :</dt> <dd class="inline font-medium {{ $site['ok'] ? '' : 'text-red-700' }}">{{ \Illuminate\Support\Carbon::parse($siteStatus['date'])->format('d/m/Y H:i') }} ({{ \Illuminate\Support\Carbon::parse($siteStatus['date'])->diffForHumans() }})</dd></div>
-                <div><dt class="inline text-graphite-500">Taille :</dt> <dd class="inline font-medium">{{ $siteStatus['taille_mo'] }} Mo</dd></div>
-                <div><dt class="inline text-graphite-500">Archives conservées ici :</dt> <dd class="inline font-medium">{{ $siteStatus['nombre'] }}</dd></div>
-                <div><dt class="inline text-graphite-500">Relevé le :</dt> <dd class="inline font-medium">{{ \Illuminate\Support\Carbon::parse($siteStatus['verifie_le'])->format('d/m H:i') }}</dd></div>
-            </dl>
-            @unless($site['ok'])
-                <p class="mt-2 rounded-md bg-red-50 p-2 text-sm text-red-800">Aucune copie reçue depuis plus de 36 h : vérifiez la tâche « Backup Site Nere Mining » sur OUA-NM-WEBSITE et la copie croisée.</p>
-            @endunless
-        @else
-            <p class="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-                @if(! $siteStatus)
-                    État pas encore relevé (au plus tard dans l’heure).
-                @else
-                    Aucune sauvegarde du site reçue sur ce serveur : la copie croisée n’est pas encore active. Les comptes ordinateurs OUA-NM-INTRANET$ et OUA-NM-WEBSITE$ doivent être corrigés dans l’Active Directory (voir la documentation des sauvegardes).
-                @endif
-            </p>
         @endif
     </section>
 
