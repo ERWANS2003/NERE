@@ -43,5 +43,6 @@ du dépôt (commit automatique avant compaction) n'est volontairement pas instal
 - Code output must be copy-paste safe.
 
 ## Deploiement
-- Mise en production : suivre docs/DEPLOIEMENT.md (scripts/deploiement/deployer.sh).
-- Ne deployer qu'apres un « deploie » explicite de l'utilisateur.
+- Chaque push sur main est mis en production automatiquement (.github/workflows/deploiement.yml).
+- Ne pousser sur main qu'apres un « deploie » explicite de l'utilisateur.
+- Procedure et deploiement manuel : docs/DEPLOIEMENT.md.

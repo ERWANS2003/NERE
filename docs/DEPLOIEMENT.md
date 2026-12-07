@@ -14,10 +14,40 @@ version de l'intranet sur le serveur de production.
 Les variables `NERE_SSH_HOTE`, `NERE_SSH_UTILISATEUR` et `NERE_SSH_CLE` remplacent ces valeurs
 si besoin. La mise en place de SSH est decrite dans `scripts/ssh/Activer-SSH-Serveur.ps1`.
 
+## Deploiement automatique a chaque push sur main
+
+Le workflow `.github/workflows/deploiement.yml` met en production chaque push sur `main` :
+
+1. sur GitHub (machine Ubuntu) : `composer install`, `npm ci`, `npm run build`, tests Pest.
+   Si un test echoue, rien n'est deploye ;
+2. sur le serveur, par le runner auto-heberge (label `intranet`, service Windows sous SYSTEM,
+   dans `C:\actions-runner`) : `scripts/deploiement/serveur/Deployer-Depuis-Runner.ps1`
+   (sauvegarde de la base, `git fetch` + fast-forward jusqu'au commit pousse, migrations,
+   remplacement de `public\build` par le build de GitHub, caches ; les 5 derniers anciens builds
+   sont gardes), puis `Verifier-Production.ps1` (vues, erreurs Laravel, planificateur,
+   SentinelOne, `/login`). Le job echoue et GitHub previent par e-mail si un controle echoue.
+
+Un seul deploiement a la fois : un push arrive pendant un deploiement attend son tour. Le
+deploiement se relance a la main depuis l'onglet Actions (« Run workflow »). L'historique et les
+journaux de chaque deploiement sont dans l'onglet Actions du depot.
+
+**Installation du runner** (une fois, par un administrateur, sur le serveur, en administrateur) :
+`scripts\deploiement\serveur\Installer-Runner.ps1`. Il telecharge le runner officiel, verifie son
+SHA256 et demande le jeton d'enregistrement (GitHub : Settings > Actions > Runners > New
+self-hosted runner). Le serveur doit pouvoir joindre `github.com` en HTTPS.
+
+**Securite, depot public** : un runner auto-heberge execute ce que les workflows lui donnent.
+Dans GitHub, Settings > Actions > General > « Fork pull request workflows from outside
+collaborators », choisir **Require approval for all outside collaborators**, pour qu'une pull
+request d'un inconnu ne puisse pas lancer de code sur le serveur. Rendre le depot prive est
+encore plus sur (il faudra alors donner au serveur un acces en lecture pour `git fetch`).
+
 ## Regles a respecter
 
-1. **Ne deployer que sur demande explicite.** Demander « Je deploie ... en production ? » et
-   attendre un « deploie » clair. Une approbation ne vaut que pour ce deploiement.
+1. **Pousser sur main = mettre en production.** Un agent ne pousse sur `main` qu'apres un
+   accord explicite de l'utilisateur pour la mise en production (« deploie »). Une approbation
+   ne vaut que pour ce deploiement. Le deploiement manuel ci-dessous reste disponible si le
+   runner est arrete.
 2. **Tests verts avant** : `LDAP_ENABLED=false php vendor/bin/pest --parallel`.
 3. **Seul ce qui est committe et pousse part** : le serveur fait `git pull` de `origin/main`.
    Ne jamais committer `.claude/`, `docs/*.docx`, `send_test_email.php`, `test_smtp_socket.php`,
@@ -34,7 +64,7 @@ si besoin. La mise en place de SSH est decrite dans `scripts/ssh/Activer-SSH-Ser
 8. **SentinelOne** protege le serveur. Ne jamais chercher a le contourner. S'il bloque ou met en
    quarantaine quelque chose, s'arreter et prevenir l'utilisateur (voir « Incidents »).
 
-## Deploiement en une commande
+## Deploiement manuel en une commande (si le runner est arrete)
 
 Depuis la racine du depot, dans Git Bash, sur `main` a jour et pousse :
 
