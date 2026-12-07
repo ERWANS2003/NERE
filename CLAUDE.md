@@ -41,3 +41,7 @@ du dépôt (commit automatique avant compaction) n'est volontairement pas instal
 - Plain hyphens and straight quotes only.
 - Natural language characters (accented letters, CJK, etc.) are fine when the content requires them.
 - Code output must be copy-paste safe.
+
+## Deploiement
+- Mise en production : suivre docs/DEPLOIEMENT.md (scripts/deploiement/deployer.sh).
+- Ne deployer qu'apres un « deploie » explicite de l'utilisateur.
