@@ -27,6 +27,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -128,9 +129,55 @@ class MonitorController extends Controller
                 ->with('sensor.device', 'user')
                 ->when($filter, fn ($query) => $query->where('to_status', $filter))
                 ->latest('created_at')->latest('id')
-                ->paginate(50)->withQueryString(),
+                ->limit(100)->get(),
             'filter' => $filter,
         ]);
+    }
+
+    public function destroyLogs(Request $request): RedirectResponse
+    {
+        $ids = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']])['ids'];
+        $events = MonitorEvent::query()->with('sensor.device', 'user')->whereKey($ids)->orderBy('created_at')->orderBy('id')->get();
+        if ($events->isEmpty()) {
+            return back();
+        }
+
+        // Les entrées retirées du journal sont conservées dans un CSV mensuel sur le serveur.
+        $file = self::journalArchivePath();
+        File::ensureDirectoryExists(dirname($file));
+        $new = ! is_file($file);
+        $handle = fopen($file, 'a');
+        flock($handle, LOCK_EX);
+        if ($new) {
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, ['id', 'date', 'etat_avant', 'etat_apres', 'equipement', 'capteur', 'message', 'utilisateur', 'archive_le', 'archive_par'], ';');
+        }
+        foreach ($events as $event) {
+            fputcsv($handle, [
+                $event->id,
+                $event->created_at->format('Y-m-d H:i:s'),
+                $event->from_status?->value,
+                $event->to_status?->value,
+                $event->sensor?->device?->name,
+                $event->sensor?->name,
+                $event->message,
+                $event->user?->name,
+                now()->format('Y-m-d H:i:s'),
+                $request->user()->name,
+            ], ';');
+        }
+        fflush($handle);
+        flock($handle, LOCK_UN);
+        fclose($handle);
+
+        $count = MonitorEvent::query()->whereKey($events->modelKeys())->delete();
+
+        return back()->with('success', $count > 1 ? "{$count} entrées archivées." : 'Entrée archivée.');
+    }
+
+    public static function journalArchivePath(): string
+    {
+        return storage_path('app/supervision/journal-archive-'.now()->format('Y-m').'.csv');
     }
 
     // Groupes

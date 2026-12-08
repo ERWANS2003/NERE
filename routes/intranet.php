@@ -123,6 +123,7 @@ Route::middleware(['auth', 'active'])->prefix('intranet')->name('intranet.')->gr
     Route::prefix('supervision')->name('monitor.')->middleware('can:monitor')->group(function () {
         Route::get('/', [MonitorController::class, 'index'])->name('index');
         Route::get('/journal', [MonitorController::class, 'logs'])->name('logs');
+        Route::delete('/journal', [MonitorController::class, 'destroyLogs'])->name('logs.destroy')->middleware('can:monitor.manage');
         Route::get('/etat.json', [MonitorController::class, 'statusJson'])->name('status');
         Route::get('/groupes/nouveau', [MonitorController::class, 'createGroup'])->name('groups.create')->middleware('can:monitor.manage');
         Route::post('/groupes', [MonitorController::class, 'storeGroup'])->name('groups.store')->middleware('can:monitor.manage');
