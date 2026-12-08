@@ -55,7 +55,7 @@ echo "build.zip : $(stat -c %s "$TRAVAIL/build.zip") octets, sha256 $attendu"
 etape "Envoi du build (morceaux base64)"
 base64 -w0 "$TRAVAIL/build.zip" > "$TRAVAIL/build.b64"
 ( cd "$TRAVAIL" && split -b 9000 -d -a 3 build.b64 part- )
-ssh_cmd "powershell -NoProfile -Command \"New-Item -ItemType Directory -Force C:\\Install | Out-Null; Remove-Item C:\\Install\\build-nouveau.b64,C:\\Install\\build-nouveau.zip -ErrorAction SilentlyContinue\""
+ssh_cmd "powershell -NoProfile -Command \"New-Item -ItemType Directory -Force C:\\Install | Out-Null; Remove-Item C:\\Install\\build-nouveau.b64,C:\\Install\\build-nouveau.zip -ErrorAction SilentlyContinue; exit 0\""
 n=0
 for f in "$TRAVAIL"/part-*; do
     ssh_cmd "powershell -NoProfile -Command \"Add-Content -NoNewline -Path C:\\Install\\build-nouveau.b64 -Value '$(cat "$f")'\""
