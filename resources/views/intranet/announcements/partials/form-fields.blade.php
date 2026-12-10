@@ -61,7 +61,38 @@
             </label>
         </div>
     @endif
-    <input id="attachment" name="attachment" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx" class="block w-full text-sm text-graphite-700">
+    <div x-data="{ nom: '', taille: '', survol: false }" class="relative">
+        <input id="attachment" name="attachment" type="file" x-ref="fichier" accept=".pdf,.png,.jpg,.jpeg,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx" class="peer sr-only"
+               @change="const f = $event.target.files[0]; nom = f ? f.name : ''; taille = f ? (f.size / 1048576).toFixed(1).replace('.', ',') + ' Mo' : ''">
+        <label for="attachment" x-show="!nom"
+               @dragover.prevent="survol = true" @dragleave.prevent="survol = false"
+               @drop.prevent="survol = false; if ($event.dataTransfer.files.length) { $refs.fichier.files = $event.dataTransfer.files; $refs.fichier.dispatchEvent(new Event('change')); }"
+               :class="survol && 'border-nere-500 bg-nere-50/60'"
+               class="flex cursor-pointer items-center gap-4 rounded-xl border-2 border-dashed border-graphite-300 bg-white/55 px-4 py-4 transition-colors hover:border-nere-400 hover:bg-white/80 peer-focus-visible:border-nere-500 peer-focus-visible:ring-2 peer-focus-visible:ring-nere-200">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-nere-50 text-nere-700">
+                <x-icone nom="paperclip" class="h-5 w-5" />
+            </span>
+            <span class="min-w-0 flex-1">
+                <span class="block text-sm font-semibold text-graphite-900">Choisir un fichier</span>
+                <span class="block text-xs text-graphite-500">ou le glisser ici</span>
+            </span>
+            <span class="bouton-secondaire shrink-0">Parcourir</span>
+        </label>
+        <div x-show="nom" x-cloak class="flex items-center gap-4 rounded-xl border border-nere-200 bg-nere-50/50 px-4 py-3">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-nere-700">
+                <x-icone nom="file" class="h-5 w-5" />
+            </span>
+            <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm font-semibold text-graphite-900" x-text="nom"></span>
+                <span class="block text-xs text-graphite-500" x-text="taille"></span>
+            </span>
+            <label for="attachment" class="cursor-pointer text-sm font-semibold text-nere-700 hover:underline">Changer</label>
+            <button type="button" @click="$refs.fichier.value = ''; nom = ''; taille = ''"
+                    class="flex h-8 w-8 items-center justify-center rounded-full text-graphite-500 hover:bg-white hover:text-red-700" aria-label="Retirer le fichier choisi">
+                <x-icone nom="x" class="h-4 w-4" />
+            </button>
+        </div>
+    </div>
     <p class="mt-1.5 text-xs text-graphite-500">PDF, image, Word, Excel, PowerPoint ou texte, 20 Mo maximum.</p>
     <x-erreur :messages="$errors->get('attachment')" />
 </div>
