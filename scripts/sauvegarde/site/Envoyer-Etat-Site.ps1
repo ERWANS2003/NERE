@@ -13,7 +13,10 @@ param(
     [string]$Prefixe = 'site',
     [string]$Tache = 'Backup Site Nere Mining',
     [string]$Url = 'https://OUA-NM-INTRANET.neremining.com/api/sauvegarde-site/etat',
-    [string]$FichierJeton = (Join-Path $PSScriptRoot 'etat-site.jeton')
+    [string]$FichierJeton = (Join-Path $PSScriptRoot 'etat-site.jeton'),
+    # Empreinte SHA-1 du certificat HTTPS de l'intranet (auto-signe) : seul ce certificat est accepte
+    # en plus des certificats deja reconnus par Windows.
+    [string]$Empreinte = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -43,6 +46,13 @@ try {
 
     $jeton = (Get-Content -Path $FichierJeton -Raw).Trim()
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    if ($Empreinte) {
+        $attendue = ($Empreinte -replace '[^0-9A-Fa-f]', '').ToUpperInvariant()
+        [Net.ServicePointManager]::ServerCertificateValidationCallback = {
+            param($expediteur, $certificat, $chaine, $erreurs)
+            $erreurs -eq [Net.Security.SslPolicyErrors]::None -or $certificat.GetCertHashString() -eq $attendue
+        }.GetNewClosure()
+    }
     Invoke-RestMethod -Method Post -Uri $Url -ContentType 'application/json; charset=utf-8' `
         -Headers @{ Authorization = "Bearer $jeton"; Accept = 'application/json' } `
         -Body ([Text.Encoding]::UTF8.GetBytes(($etat | ConvertTo-Json -Compress))) -TimeoutSec 60 | Out-Null

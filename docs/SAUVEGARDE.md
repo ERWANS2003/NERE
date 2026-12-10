@@ -89,6 +89,11 @@ Installation (une fois) :
    et fait un premier envoi. Le résultat du dernier envoi est dans
    `C:\Scripts\Sauvegarde\etat-site.log`.
 
+Le certificat HTTPS de l'intranet est auto-signé : le script n'accepte que lui, par son
+empreinte (`-Empreinte`, valeur par défaut dans `Installer-Etat-Site.ps1`). Au renouvellement
+du certificat (expiration le 26/10/2028), relancer l'installeur avec la nouvelle empreinte.
+Installé sur `OUA-NM-WEBSITE` le 10/12/2026.
+
 Tant que le site n'a rien envoyé, la commande `intranet:etat-sauvegarde-site` (chaque heure)
 relève à la place les archives reçues par copie croisée dans `C:\Backups\Copie-Site`.
 
