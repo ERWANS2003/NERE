@@ -40,7 +40,6 @@ it('shows each SQL Server backup plan with its state to the IT team', function (
         ->get(route('intranet.monitor.backups'))
         ->assertOk()
         ->assertSee('Sauvegarde de l’intranet')
-        ->assertDontSee('Sauvegarde du site web')
         ->assertSeeInOrder(['En retard', 'Mine', 'KARMINE', 'Échec', 'Sage', 'toutes les bases', 'OK', 'Sage', 'PAIE', '50,0 Mo'])
         ->assertSee('Cannot open backup device')
         ->assertSee('Gérer les sauvegardes SQL')
@@ -88,6 +87,12 @@ it('records the latest website backup received by cross copy', function () {
     $status = json_decode(file_get_contents(storage_path('app/'.SystemHealth::WEBSITE_BACKUP_STATUS_FILE)), true);
     expect($status)->fichier->toBe('site_20261201_023000.zip')->nombre->toBe(2)
         ->and(app(SystemHealth::class)->report()['website_backup']['ok'])->toBeTrue();
+
+    $this->actingAs(backupsItTechnician())
+        ->get(route('intranet.monitor.backups'))
+        ->assertOk()
+        ->assertSee('Sauvegarde du site web')
+        ->assertSee('Archives conservées ici');
 });
 
 it('raises a health problem only once a website copy has arrived and then stops', function () {
@@ -95,6 +100,7 @@ it('raises a health problem only once a website copy has arrived and then stops'
 
     file_put_contents($file, json_encode(['verifie_le' => now()->toIso8601String(), 'date' => null, 'nombre' => 0, 'dossier_lisible' => true]));
     expect(app(SystemHealth::class)->problems())->not->toHaveKey('website_backup');
+    $this->actingAs(backupsItTechnician())->get(route('intranet.monitor.backups'))->assertSee('la copie croisée n’est pas encore active');
 
     file_put_contents($file, json_encode(['verifie_le' => now()->toIso8601String(), 'date' => now()->subHours(40)->toIso8601String(), 'fichier' => 'site_x.zip', 'taille_mo' => 1.2, 'nombre' => 3]));
     expect(app(SystemHealth::class)->problems())->toHaveKey('website_backup');
