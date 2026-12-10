@@ -19,6 +19,15 @@ class CheckWebsiteBackup extends Command
 
     public function handle(): int
     {
+        // L'état envoyé directement par le serveur du site prime sur les copies reçues ici.
+        $fichierEtat = storage_path('app/'.SystemHealth::WEBSITE_BACKUP_STATUS_FILE);
+        $existant = is_file($fichierEtat) ? json_decode((string) file_get_contents($fichierEtat), true) : null;
+        if (($existant['source'] ?? null) === 'site') {
+            $this->info('État envoyé par le serveur du site : rien à relever ici.');
+
+            return self::SUCCESS;
+        }
+
         $dossier = (string) config('services.sauvegarde_site.copies');
         $fichiers = is_dir($dossier) ? (glob($dossier.DIRECTORY_SEPARATOR.config('services.sauvegarde_site.prefixe').'_*.zip') ?: []) : [];
         usort($fichiers, fn (string $a, string $b) => filemtime($b) <=> filemtime($a));

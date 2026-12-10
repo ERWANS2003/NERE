@@ -48,6 +48,8 @@ return [
     'sauvegarde_site' => [
         'copies' => env('SAUVEGARDE_SITE_COPIES', 'C:\\Backups\\Copie-Site'),
         'prefixe' => 'site',
+        // Jeton partagé avec le script Envoyer-Etat-Site.ps1 du serveur du site.
+        'jeton' => env('SAUVEGARDE_SITE_JETON', ''),
     ],
 
     'slack' => [

@@ -13,6 +13,8 @@ use App\Http\Controllers\Menu\GuestController;
 use App\Http\Controllers\Menu\MenuExportController;
 use App\Http\Controllers\Menu\RegistrationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\WebsiteBackupReportController;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +24,12 @@ Route::get('/', function (Request $request) {
         ? redirect()->route('intranet.dashboard')
         : redirect()->route('login');
 })->name('racine');
+
+// État de la sauvegarde du site web, envoyé par OUA-NM-WEBSITE (jeton partagé, sans session).
+Route::post('/api/sauvegarde-site/etat', WebsiteBackupReportController::class)
+    ->withoutMiddleware(PreventRequestForgery::class)
+    ->middleware('throttle:30,1')
+    ->name('api.website-backup');
 
 // Routes d'authentification avec Breeze
 // Les routes canoniques sont definies dans routes/auth.php pour eviter les collisions

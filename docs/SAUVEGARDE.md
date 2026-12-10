@@ -70,10 +70,27 @@ chaque nuit à 2 h 30) lance `C:\Scripts\Sauvegarde\Sauvegarder-Site.ps1`, copie
 
 (plus `-Copie "\\OUA-NM-INTRANET.neremining.com\SauvegardesSite$"` une fois la copie croisée réparée).
 
-Côté intranet, la commande `intranet:etat-sauvegarde-site` (planifiée chaque heure, sous
-SYSTEM) relève la dernière archive du site reçue dans `C:\Backups\Copie-Site` et l'affiche dans
-**Supervision réseau > Sauvegardes**. Une fois qu'une première copie est arrivée, plus de 36 h
-sans nouvelle copie remonte dans **Santé du serveur** et déclenche l'alerte habituelle.
+### État affiché dans l'intranet
+
+Le serveur du site envoie lui-même l'état de sa sauvegarde à l'intranet, toutes les heures, en
+HTTPS (`POST /api/sauvegarde-site/etat`, protégé par un jeton). Aucun partage réseau ni copie
+croisée n'est nécessaire. L'état s'affiche dans **Supervision réseau > Sauvegardes** :
+dernière archive, taille, nombre d'archives, résultat de la tâche et espace libre.
+**Santé du serveur** alerte si la dernière sauvegarde a plus de 36 h ou si la tâche a échoué.
+
+Installation (une fois) :
+
+1. Sur l'intranet, le jeton est la valeur `SAUVEGARDE_SITE_JETON` du `.env`
+   (une copie est déposée dans `C:\Install\etat-site\jeton.txt`, lisible par les administrateurs).
+2. Copier `scripts\sauvegarde\site\Envoyer-Etat-Site.ps1` et `Installer-Etat-Site.ps1` sur
+   `OUA-NM-WEBSITE`, dans un même dossier.
+3. Y lancer `Installer-Etat-Site.ps1` dans PowerShell en administrateur et coller le jeton.
+   Le script crée la tâche **NERE - Etat sauvegarde site** (SYSTEM, toutes les heures à h20)
+   et fait un premier envoi. Le résultat du dernier envoi est dans
+   `C:\Scripts\Sauvegarde\etat-site.log`.
+
+Tant que le site n'a rien envoyé, la commande `intranet:etat-sauvegarde-site` (chaque heure)
+relève à la place les archives reçues par copie croisée dans `C:\Backups\Copie-Site`.
 
 L'archive `site_AAAAMMJJ_HHmmss.zip` contient la base `nere_website_db`, `storage\app`
 (images et documents du site) et le `.env`. Son état est écrit dans

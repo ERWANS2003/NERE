@@ -73,7 +73,10 @@ class SystemHealth
             // Pas d'alerte tant qu'aucune copie du site n'est jamais arrivée (copie croisée pas encore active).
             'website_backup' => [
                 'status' => $site,
-                'ok' => empty($site['date']) || Carbon::parse($site['date'])->gt(now()->subHours(36)),
+                'ok' => ($site['source'] ?? null) === 'site'
+                    // État envoyé par le site : sauvegarde de moins de 36 h et tâche sans erreur.
+                    ? ! empty($site['date']) && Carbon::parse($site['date'])->gt(now()->subHours(36)) && (int) ($site['tache_resultat'] ?? 0) === 0
+                    : empty($site['date']) || Carbon::parse($site['date'])->gt(now()->subHours(36)),
             ],
             'sql_backups' => [
                 'installed' => $sql['installed'],

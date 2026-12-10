@@ -100,10 +100,61 @@ it('raises a health problem only once a website copy has arrived and then stops'
 
     file_put_contents($file, json_encode(['verifie_le' => now()->toIso8601String(), 'date' => null, 'nombre' => 0, 'dossier_lisible' => true]));
     expect(app(SystemHealth::class)->problems())->not->toHaveKey('website_backup');
-    $this->actingAs(backupsItTechnician())->get(route('intranet.monitor.backups'))->assertSee('la copie croisée n’est pas encore active');
+    $this->actingAs(backupsItTechnician())->get(route('intranet.monitor.backups'))->assertSee('En attente du premier état envoyé par OUA-NM-WEBSITE');
 
     file_put_contents($file, json_encode(['verifie_le' => now()->toIso8601String(), 'date' => now()->subHours(40)->toIso8601String(), 'fichier' => 'site_x.zip', 'taille_mo' => 1.2, 'nombre' => 3]));
     expect(app(SystemHealth::class)->problems())->toHaveKey('website_backup');
+});
+
+it('stores the website backup state sent by the website server and shows it', function () {
+    config(['services.sauvegarde_site.jeton' => str_repeat('j', 40)]);
+    $etat = [
+        'date' => now()->subHours(10)->toIso8601String(),
+        'fichier' => 'site_20261210_023000.zip',
+        'taille_mo' => 412.5,
+        'nombre' => 14,
+        'dossier' => 'C:\Backups\Site',
+        'tache_resultat' => 0,
+        'tache_derniere_execution' => now()->subHours(10)->toIso8601String(),
+        'espace_libre_go' => 38.2,
+    ];
+
+    $this->postJson(route('api.website-backup'), $etat)->assertForbidden();
+    $this->postJson(route('api.website-backup'), $etat, ['Authorization' => 'Bearer mauvais'])->assertForbidden();
+    $this->postJson(route('api.website-backup'), $etat, ['Authorization' => 'Bearer '.str_repeat('j', 40)])->assertOk();
+
+    expect(app(SystemHealth::class)->report()['website_backup']['ok'])->toBeTrue();
+    $this->artisan('intranet:etat-sauvegarde-site')->assertSuccessful();
+    expect(json_decode(file_get_contents(storage_path('app/'.SystemHealth::WEBSITE_BACKUP_STATUS_FILE)), true))->source->toBe('site');
+
+    $this->actingAs(backupsItTechnician())->get(route('intranet.monitor.backups'))
+        ->assertOk()
+        ->assertSee('Le serveur du site envoie son état toutes les heures')
+        ->assertSee('412.5 Mo')
+        ->assertSee('Archives conservées sur le site')
+        ->assertSee('38.2 Go')
+        ->assertSee('réussie');
+});
+
+it('raises a health problem when the website backup task failed or is too old', function () {
+    config(['services.sauvegarde_site.jeton' => str_repeat('j', 40)]);
+    $envoyer = fn (array $etat) => $this->postJson(route('api.website-backup'), $etat + ['nombre' => 3], ['Authorization' => 'Bearer '.str_repeat('j', 40)])->assertOk();
+
+    $envoyer(['date' => now()->subHours(5)->toIso8601String(), 'tache_resultat' => 1]);
+    expect(app(SystemHealth::class)->problems())->toHaveKey('website_backup');
+
+    $envoyer(['date' => now()->subHours(40)->toIso8601String(), 'tache_resultat' => 0]);
+    expect(app(SystemHealth::class)->problems())->toHaveKey('website_backup');
+
+    $envoyer(['date' => null, 'nombre' => 0]);
+    expect(app(SystemHealth::class)->problems())->toHaveKey('website_backup');
+
+    $this->actingAs(backupsItTechnician())->get(route('intranet.monitor.backups'))->assertSee('échec', false)->assertSee('Pas de sauvegarde réussie depuis plus de 36 h');
+});
+
+it('refuses website backup reports when no token is configured', function () {
+    config(['services.sauvegarde_site.jeton' => '']);
+    $this->postJson(route('api.website-backup'), ['nombre' => 1], ['Authorization' => 'Bearer '])->assertForbidden();
 });
 
 afterEach(function () {

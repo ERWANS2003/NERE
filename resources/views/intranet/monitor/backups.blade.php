@@ -101,15 +101,40 @@
         @endif
     </section>
 
-    {{-- Site web : sa sauvegarde arrive ici par copie croisée --}}
+    {{-- Site web : état envoyé par OUA-NM-WEBSITE, ou copies reçues ici par copie croisée --}}
     @php
         $siteStatus = $site['status'];
+        $siteEnvoi = ($siteStatus['source'] ?? null) === 'site';
         $siteRecu = ! empty($siteStatus['date']);
+        $siteMuet = $siteEnvoi && \Illuminate\Support\Carbon::parse($siteStatus['verifie_le'])->lt(now()->subHours(3));
     @endphp
-    <section id="site" class="carte mb-6 border-l-4 {{ ! $siteRecu ? 'border-l-amber-500' : ($site['ok'] ? 'border-l-green-500' : 'border-l-red-500') }} p-5">
+    <section id="site" class="carte mb-6 border-l-4 {{ ! $siteRecu && ! $siteEnvoi ? 'border-l-amber-500' : ($site['ok'] && ! $siteMuet ? 'border-l-green-500' : 'border-l-red-500') }} p-5">
         <h2 class="flex items-center gap-2 font-semibold text-graphite-900"><x-icone nom="building-2" class="h-4 w-4 text-graphite-500" /> Sauvegarde du site web</h2>
+        @if($siteEnvoi)
+            <p class="mt-1 text-sm text-graphite-600">Chaque nuit à 2 h 30 sur OUA-NM-WEBSITE. Le serveur du site envoie son état toutes les heures.</p>
+            <dl class="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+                <div><dt class="inline text-graphite-500">Dernière sauvegarde :</dt>
+                    <dd class="inline font-medium {{ $site['ok'] ? '' : 'text-red-700' }}">
+                        @if($siteRecu){{ \Illuminate\Support\Carbon::parse($siteStatus['date'])->format('d/m/Y H:i') }} ({{ \Illuminate\Support\Carbon::parse($siteStatus['date'])->diffForHumans() }})@else aucune @endif
+                    </dd></div>
+                <div><dt class="inline text-graphite-500">Taille :</dt> <dd class="inline font-medium">{{ $siteStatus['taille_mo'] ?? '-' }} Mo</dd></div>
+                <div><dt class="inline text-graphite-500">Archives conservées sur le site :</dt> <dd class="inline font-medium">{{ $siteStatus['nombre'] }}</dd></div>
+                <div><dt class="inline text-graphite-500">Tâche planifiée :</dt>
+                    <dd class="inline font-medium {{ (int) ($siteStatus['tache_resultat'] ?? 0) === 0 ? '' : 'text-red-700' }}">
+                        {{ (int) ($siteStatus['tache_resultat'] ?? 0) === 0 ? 'réussie' : 'échec (code '.$siteStatus['tache_resultat'].')' }}@if(! empty($siteStatus['tache_derniere_execution'])), le {{ \Illuminate\Support\Carbon::parse($siteStatus['tache_derniere_execution'])->format('d/m H:i') }}@endif
+                    </dd></div>
+                @isset($siteStatus['espace_libre_go'])
+                    <div><dt class="inline text-graphite-500">Espace libre sur le site :</dt> <dd class="inline font-medium">{{ $siteStatus['espace_libre_go'] }} Go</dd></div>
+                @endisset
+                <div><dt class="inline text-graphite-500">État reçu le :</dt> <dd class="inline font-medium {{ $siteMuet ? 'text-red-700' : '' }}">{{ \Illuminate\Support\Carbon::parse($siteStatus['verifie_le'])->format('d/m H:i') }}</dd></div>
+            </dl>
+            @if($siteMuet)
+                <p class="mt-2 rounded-md bg-red-50 p-2 text-sm text-red-800">Le serveur du site n’a plus envoyé son état depuis plus de 3 h : vérifiez la tâche « NERE - Etat sauvegarde site » sur OUA-NM-WEBSITE.</p>
+            @elseif(! $site['ok'])
+                <p class="mt-2 rounded-md bg-red-50 p-2 text-sm text-red-800">Pas de sauvegarde réussie depuis plus de 36 h : vérifiez la tâche « Backup Site Nere Mining » sur OUA-NM-WEBSITE.</p>
+            @endif
+        @elseif($siteRecu)
         <p class="mt-1 text-sm text-graphite-600">Chaque nuit à 2 h 30 sur OUA-NM-WEBSITE, puis copiée sur ce serveur. L’état est relevé toutes les heures.</p>
-        @if($siteRecu)
             <dl class="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
                 <div><dt class="inline text-graphite-500">Dernière reçue :</dt> <dd class="inline font-medium {{ $site['ok'] ? '' : 'text-red-700' }}">{{ \Illuminate\Support\Carbon::parse($siteStatus['date'])->format('d/m/Y H:i') }} ({{ \Illuminate\Support\Carbon::parse($siteStatus['date'])->diffForHumans() }})</dd></div>
                 <div><dt class="inline text-graphite-500">Taille :</dt> <dd class="inline font-medium">{{ $siteStatus['taille_mo'] }} Mo</dd></div>
@@ -120,12 +145,9 @@
                 <p class="mt-2 rounded-md bg-red-50 p-2 text-sm text-red-800">Aucune copie reçue depuis plus de 36 h : vérifiez la tâche « Backup Site Nere Mining » sur OUA-NM-WEBSITE et la copie croisée.</p>
             @endunless
         @else
+            <p class="mt-1 text-sm text-graphite-600">Chaque nuit à 2 h 30 sur OUA-NM-WEBSITE.</p>
             <p class="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-                @if(! $siteStatus)
-                    État pas encore relevé (au plus tard dans l’heure).
-                @else
-                    Aucune sauvegarde du site reçue sur ce serveur : la copie croisée n’est pas encore active. Les comptes ordinateurs OUA-NM-INTRANET$ et OUA-NM-WEBSITE$ doivent être corrigés dans l’Active Directory (voir la documentation des sauvegardes).
-                @endif
+                En attente du premier état envoyé par OUA-NM-WEBSITE : le script « Envoyer-Etat-Site » doit être installé sur ce serveur (voir la documentation des sauvegardes).
             </p>
         @endif
     </section>
