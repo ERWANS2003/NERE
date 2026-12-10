@@ -804,3 +804,34 @@ it('accepts a ticket without description', function () {
         ->assertOk()
         ->assertSee('Aucune description.');
 });
+
+it('lets only the IT director delete a ticket with its attachments', function () {
+    Notification::fake();
+    Storage::fake('local');
+    $it = departementIt();
+    $requester = User::factory()->create();
+    $technician = User::factory()->withRole($it, DepartmentRole::Technician, 3)->create();
+    $director = User::factory()->withRole($it, DepartmentRole::Director)->create();
+
+    $this->actingAs($requester)->post(route('intranet.tickets.store'), [
+        'subject' => 'Imprimante de badge',
+        'category' => 'other',
+        'priority' => 'normal',
+        'attachments' => [UploadedFile::fake()->image('badge.png')],
+    ])->assertRedirect();
+    $ticket = Ticket::firstOrFail();
+    $attachment = TicketAttachment::firstOrFail();
+
+    $this->delete(route('intranet.tickets.destroy', $ticket))->assertForbidden();
+    $this->actingAs($technician)->get(route('intranet.tickets.index'))->assertOk()->assertDontSee('Supprimer le ticket');
+    $this->delete(route('intranet.tickets.destroy', $ticket))->assertForbidden();
+
+    $this->actingAs($director)->get(route('intranet.tickets.index'))->assertSee('Supprimer le ticket '.$ticket->number);
+    $this->get(route('intranet.tickets.show', $ticket))->assertSee('Supprimer le ticket');
+    $this->delete(route('intranet.tickets.destroy', $ticket))
+        ->assertRedirect(route('intranet.tickets.index'))
+        ->assertSessionHas('success', "Le ticket {$ticket->number} a été supprimé.");
+
+    expect(Ticket::count())->toBe(0)->and(TicketAttachment::count())->toBe(0);
+    Storage::disk('local')->assertMissing($attachment->path);
+});

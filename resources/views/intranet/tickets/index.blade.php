@@ -50,6 +50,7 @@
                             <th class="px-4 py-3">Statut</th>
                             <th class="px-4 py-3">Responsable</th>
                             <th class="px-4 py-3">Créé le</th>
+                            @if($canDelete)<th class="w-12 px-2 py-3"><span class="sr-only">Actions</span></th>@endif
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-graphite-100">
@@ -66,6 +67,19 @@
                                 </td>
                                 <td class="px-4 py-4 text-graphite-600">{{ $ticket->assignee?->name ?? 'Non attribué' }}</td>
                                 <td class="whitespace-nowrap px-4 py-4 text-graphite-500">{{ $ticket->created_at->format('d/m/Y H:i') }}</td>
+                                @if($canDelete)
+                                    <td class="px-2 py-4 text-right">
+                                        <form method="POST" action="{{ route('intranet.tickets.destroy', $ticket) }}"
+                                              onsubmit="return confirm(@js('Supprimer définitivement le ticket '.$ticket->number.', ses commentaires et ses pièces jointes ? Cette action est irréversible.'))">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" title="Supprimer" aria-label="Supprimer le ticket {{ $ticket->number }}"
+                                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full text-graphite-400 transition hover:bg-red-50 hover:text-red-700">
+                                                <x-icone nom="trash-2" class="h-4 w-4" />
+                                            </button>
+                                        </form>
+                                    </td>
+                                @endif
                             </tr>
                         @endforeach
                     </tbody>

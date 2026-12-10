@@ -271,6 +271,19 @@
             @endif
         </section>
 
-        <a href="{{ route('intranet.tickets.index') }}" class="inline-flex text-sm font-medium text-nere-700 hover:underline">← Retour aux tickets</a>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <a href="{{ route('intranet.tickets.index') }}" class="inline-flex text-sm font-medium text-nere-700 hover:underline">← Retour aux tickets</a>
+            @if($canDelete)
+                <form method="POST" action="{{ route('intranet.tickets.destroy', $ticket) }}"
+                      onsubmit="return confirm(@js('Supprimer définitivement le ticket '.$ticket->number.', ses commentaires et ses pièces jointes ? Cette action est irréversible.'))">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 transition hover:border-red-300 hover:bg-red-50">
+                        <x-icone nom="trash-2" class="h-4 w-4" />
+                        Supprimer le ticket
+                    </button>
+                </form>
+            @endif
+        </div>
     </div>
 </x-intranet-layout>

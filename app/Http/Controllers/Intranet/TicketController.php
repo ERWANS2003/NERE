@@ -61,6 +61,7 @@ class TicketController extends Controller
         return view('intranet.tickets.index', [
             'tickets' => $tickets,
             'isAgent' => $isAgent,
+            'canDelete' => $user->is_super_admin || $user->canManageDepartment($department->id),
             'statuses' => TicketStatus::options(),
         ]);
     }
@@ -176,6 +177,7 @@ class TicketController extends Controller
             'isAgent' => $user->canHandleIn($department->id),
             'canAssign' => $assignable !== null,
             'canTake' => $this->canTake($user, $ticket),
+            'canDelete' => $this->canDelete($user, $ticket),
             'statuses' => TicketStatus::options(),
             'priorities' => TicketPriority::options(),
             'aiEnabled' => TicketAiTriage::enabled(),
@@ -413,6 +415,24 @@ class TicketController extends Controller
         abort_unless(Storage::disk($attachment->disk)->exists($attachment->path), 404);
 
         return Storage::disk($attachment->disk)->download($attachment->path, $attachment->original_name);
+    }
+
+    public function destroy(Request $request, Ticket $ticket): RedirectResponse
+    {
+        abort_unless($this->canDelete($request->user(), $ticket), 403);
+
+        $number = $ticket->number;
+        $ticket->delete();
+        Storage::disk('local')->deleteDirectory('tickets/'.$ticket->id);
+
+        return redirect()->route('intranet.tickets.index')->with('success', "Le ticket {$number} a été supprimé.");
+    }
+
+    /** Suppression réservée au responsable du département IT et aux super-administrateurs. */
+    private function canDelete(User $user, Ticket $ticket): bool
+    {
+        return $user->is_super_admin
+            || ($ticket->department_id === $this->itDepartment()->id && $user->canManageDepartment($ticket->department_id));
     }
 
     private function itDepartment(): Department
