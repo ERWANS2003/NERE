@@ -74,10 +74,10 @@ bash scripts/deploiement/deployer.sh
 
 Le script :
 
-1. verifie la branche, que `main` = `origin/main`, et qu'aucun autre envoi n'est en cours ;
+1. verifie la branche et que `main` = `origin/main` ;
 2. lance `npm run build` et compresse `public/build` ;
-3. envoie le zip en morceaux base64 (une commande SSH par morceau), le reconstitue sur le
-   serveur et compare le SHA256 : en cas d'ecart, rien n'est modifie ;
+3. envoie le zip par `scp` (SFTP du serveur : voir `scripts/ssh/Activer-SSH-Serveur.ps1`) et
+   compare le SHA256 : en cas d'ecart, rien n'est modifie ;
 4. sur le serveur (`scripts/deploiement/distant/deployer.ps1`) : sauvegarde de la base par la
    tache « Backup ITSM Nere Mining » (code 0 exige), `git pull --ff-only`, `migrate --force`,
    remplacement de `public\build` (l'ancien reste en `public\build-avant-<date>`),

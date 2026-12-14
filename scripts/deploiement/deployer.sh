@@ -42,9 +42,6 @@ if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
     git status --short --untracked-files=no
 fi
 echo "commit a deployer : $(git log --oneline -1)"
-if pgrep -f "Add-Content -NoNewline -Path C:.Install.build-nouveau.b64" >/dev/null 2>&1; then
-    echo "ERREUR : un autre envoi de build est en cours sur ce poste. Attendre qu'il finisse."; exit 1
-fi
 
 etape "Build (npm run build)"
 npm run build >/dev/null
@@ -52,17 +49,11 @@ npm run build >/dev/null
 attendu=$(sha256sum "$TRAVAIL/build.zip" | cut -d' ' -f1)
 echo "build.zip : $(stat -c %s "$TRAVAIL/build.zip") octets, sha256 $attendu"
 
-etape "Envoi du build (morceaux base64)"
-base64 -w0 "$TRAVAIL/build.zip" > "$TRAVAIL/build.b64"
-( cd "$TRAVAIL" && split -b 9000 -d -a 3 build.b64 part- )
+etape "Envoi du build (scp)"
+# Un seul transfert : l'envoi en morceaux base64 (une connexion par morceau) etait coupe en cours de route.
 ssh_cmd "powershell -NoProfile -Command \"New-Item -ItemType Directory -Force C:\\Install | Out-Null; Remove-Item C:\\Install\\build-nouveau.b64,C:\\Install\\build-nouveau.zip -ErrorAction SilentlyContinue; exit 0\""
-n=0
-for f in "$TRAVAIL"/part-*; do
-    ssh_cmd "powershell -NoProfile -Command \"Add-Content -NoNewline -Path C:\\Install\\build-nouveau.b64 -Value '$(cat "$f")'\""
-    n=$((n + 1))
-done
-echo "$n morceaux envoyes"
-recu=$(bash "$DISTANT" "$ICI/distant/decoder-build.ps1" | sed -n 's/^sha256 //p' | tr -d '\r')
+scp -i "$CLE" -o BatchMode=yes -o ConnectTimeout=20 "$TRAVAIL/build.zip" "$UTILISATEUR@$HOTE:C:/Install/build-nouveau.zip"
+recu=$(ssh_cmd "powershell -NoProfile -Command \"(Get-FileHash C:\\Install\\build-nouveau.zip -Algorithm SHA256).Hash.ToLower()\"" | tr -d '\r' | grep -oE '^[0-9a-f]{64}$' || true)
 [[ "$recu" == "$attendu" ]] || { echo "ERREUR : SHA256 different sur le serveur ($recu). Rien n'a ete modifie, relancer."; exit 1; }
 echo "SHA256 identique sur le serveur"
 

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Active OpenSSH Server sur OUA-NM-INTRANET et autorise une seule cle publique.
+    Active OpenSSH Server sur un serveur Windows (OUA-NM-INTRANET, OUA-NM-SQL...) et autorise une seule cle publique.
 
 .DESCRIPTION
     A lancer UNE FOIS sur le serveur, dans PowerShell "Executer en tant qu'administrateur"
@@ -89,6 +89,11 @@ Write-Host '==> Authentification par cle uniquement' -ForegroundColor Cyan
 $lignes = Get-Content $config
 $lignes = $lignes | Where-Object { $_ -notmatch '^\s*#?\s*(PasswordAuthentication|PubkeyAuthentication)\s' }
 $lignes = @('PubkeyAuthentication yes', 'PasswordAuthentication no') + $lignes
+# SFTP (scp) : avec le MSI, le dossier OpenSSH n'est pas dans le PATH et PowerShell (shell par defaut)
+# lit un chemin entre guillemets comme du texte. On donne le chemin court, sans espace.
+$sftp = "$(Split-Path (Get-CimInstance Win32_Service -Filter "Name='sshd'").PathName.Trim('"'))\sftp-server.exe"
+$sftpCourt = (New-Object -ComObject Scripting.FileSystemObject).GetFile($sftp).ShortPath.Replace('\', '/')
+$lignes = $lignes | ForEach-Object { if ($_ -match '^\s*Subsystem\s+sftp\s') { "Subsystem`tsftp`t$sftpCourt" } else { $_ } }
 Set-Content -Path $config -Value $lignes -Encoding ascii
 
 if (-not (Test-Path $cles) -or -not (Select-String -Path $cles -SimpleMatch $PublicKey -Quiet)) {
@@ -103,4 +108,4 @@ New-ItemProperty -Path 'HKLM:\SOFTWARE\OpenSSH' -Name DefaultShell -Value "$env:
 
 Restart-Service sshd
 Write-Host "`nTermine. Compte a utiliser pour la connexion : $env:USERNAME (doit etre administrateur)." -ForegroundColor Green
-Write-Host "Depuis le poste $PosteAutorise : ssh -i <cle> $env:USERNAME@192.168.10.206" -ForegroundColor Green
+Write-Host "Depuis le poste $PosteAutorise : ssh -i <cle> $env:USERNAME@$env:COMPUTERNAME" -ForegroundColor Green
