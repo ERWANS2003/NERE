@@ -60,6 +60,7 @@ Schedule::call(fn () => Cache::forever(SystemHealth::SCHEDULER_HEARTBEAT_KEY, no
     ->name('sante-scheduler');
 Schedule::command('intranet:alerte-sante')->everyFifteenMinutes()->withoutOverlapping();
 Schedule::command('intranet:etat-sauvegarde-site')->hourlyAt(10)->withoutOverlapping();
+Schedule::command('intranet:etat-veeam')->hourlyAt(15)->withoutOverlapping();
 Schedule::command('intranet:monitor-poll')->everyMinute()->withoutOverlapping(5);
 Schedule::command('intranet:monitor-rollup')->hourlyAt(2)->withoutOverlapping();
 

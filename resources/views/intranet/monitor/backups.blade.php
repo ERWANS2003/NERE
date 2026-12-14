@@ -29,7 +29,7 @@
 <x-intranet-layout title="Sauvegardes" :breadcrumbs="$breadcrumbs">
     <x-intranet.page-header
         title="Supervision réseau"
-        description="Sauvegardes de l'intranet, du site web et des bases SQL Server du réseau : dernières réussites, échecs et retards.">
+        description="Sauvegardes de l'intranet, du site web, des jobs Veeam et des bases SQL Server du réseau : dernières réussites, échecs et retards.">
         @if($sql['installed'])
             <x-slot:actions>
                 <a href="{{ config('services.sauvegardes_sql.url') }}" target="_blank" rel="noopener" class="bouton-secondaire">
@@ -149,6 +149,74 @@
             <p class="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
                 En attente du premier état envoyé par OUA-NM-WEBSITE : le script « Envoyer-Etat-Site » doit être installé sur ce serveur (voir la documentation des sauvegardes).
             </p>
+        @endif
+    </section>
+
+    {{-- Veeam Backup & Replication (OUA-NM-SQL) --}}
+    @php
+        $veeamStatus = $veeam['status'];
+        $veeamJobs = collect($veeamStatus['jobs'] ?? []);
+        $veeamTypes = ['VSphereBackup' => 'VMware', 'HyperVBackup' => 'Hyper-V', 'FileBackup' => 'Fichiers', 'BackupCopy' => 'Copie', 'FileBackupCopy' => 'Copie de fichiers', 'WindowsAgentBackup' => 'Agent Windows', 'LinuxAgentBackup' => 'Agent Linux', 'VSphereReplica' => 'Réplica VMware'];
+        $veeamResultats = [
+            'Success' => ['Réussi', 'bg-green-50 text-green-800', 'border-l-green-500'],
+            'Warning' => ['Avertissement', 'bg-amber-50 text-amber-800', 'border-l-amber-500'],
+            'Failed' => ['Échec', 'bg-red-50 text-red-800', 'border-l-red-500'],
+            'None' => ['Jamais exécuté', 'bg-graphite-100 text-graphite-700', 'border-l-graphite-300'],
+        ];
+    @endphp
+    <section id="veeam" class="carte mb-6 overflow-hidden border-l-4 {{ ! $veeam['configured'] ? 'border-l-amber-500' : ($veeam['ok'] ? 'border-l-green-500' : 'border-l-red-500') }}">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-graphite-100 px-5 py-3">
+            <h2 class="flex items-center gap-2 font-semibold text-graphite-900"><x-icone nom="hard-drive" class="h-4 w-4 text-graphite-500" /> Veeam Backup &amp; Replication</h2>
+            @if($veeamStatus)
+                <span class="text-xs text-graphite-500">Relevé le {{ \Illuminate\Support\Carbon::parse($veeamStatus['verifie_le'])->format('d/m H:i') }}, toutes les heures</span>
+            @endif
+        </div>
+        @if(! $veeam['configured'])
+            <p class="m-5 rounded-md bg-amber-50 p-3 text-sm text-amber-900">Compte Veeam pas encore configuré : l’état des jobs de OUA-NM-SQL s’affichera ici une fois le compte en lecture seule saisi sur ce serveur (voir la documentation des sauvegardes).</p>
+        @else
+            @if(! empty($veeamStatus['erreur']))
+                <p class="mx-5 mt-4 rounded-md bg-red-50 p-2 text-sm text-red-800">Veeam n’a pas pu être interrogé : {{ $veeamStatus['erreur'] }}@if($veeamJobs->isNotEmpty()) Les jobs ci-dessous datent du dernier relevé réussi.@endif</p>
+            @elseif($veeamStatus && \Illuminate\Support\Carbon::parse($veeamStatus['verifie_le'])->lt(now()->subHours(3)))
+                <p class="mx-5 mt-4 rounded-md bg-red-50 p-2 text-sm text-red-800">Plus de relevé depuis plus de 3 h : vérifiez les tâches planifiées de l’intranet.</p>
+            @elseif(! $veeamStatus)
+                <p class="px-5 py-6 text-sm text-graphite-600">Premier relevé en attente (toutes les heures, à h15).</p>
+            @endif
+            @if($veeamJobs->isNotEmpty())
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-graphite-50 text-left text-xs uppercase tracking-wide text-graphite-500">
+                            <tr>
+                                <th class="px-4 py-2">Résultat</th>
+                                <th class="px-4 py-2">Job</th>
+                                <th class="px-4 py-2">Type</th>
+                                <th class="px-4 py-2">Dernier passage</th>
+                                <th class="px-4 py-2">Prochain</th>
+                                <th class="px-4 py-2">Cible</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-graphite-100">
+                            @foreach($veeamJobs as $job)
+                                @php
+                                    [$label, $classe, $bord] = $veeamResultats[$job['resultat']] ?? [$job['resultat'] ?? '-', 'bg-graphite-100 text-graphite-700', 'border-l-graphite-300'];
+                                    $alerteJob = $veeam['alerts'][$job['nom']] ?? null;
+                                @endphp
+                                <tr class="border-l-4 {{ $alerteJob === 'en retard' ? 'border-l-amber-500' : $bord }} {{ $job['statut'] === 'Disabled' ? 'opacity-60' : '' }}">
+                                    <td class="whitespace-nowrap px-4 py-3">
+                                        <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $classe }}">{{ $job['statut'] === 'Disabled' ? 'Désactivé' : $label }}</span>
+                                        @if($job['statut'] === 'Running')<span class="ml-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-800">En cours</span>@endif
+                                        @if($alerteJob === 'en retard')<span class="ml-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">En retard</span>@endif
+                                    </td>
+                                    <td class="px-4 py-3 font-medium text-graphite-900">{{ $job['nom'] }}</td>
+                                    <td class="whitespace-nowrap px-4 py-3">{{ $veeamTypes[$job['type']] ?? $job['type'] }}</td>
+                                    <td class="whitespace-nowrap px-4 py-3">{{ $job['dernier'] ? \Illuminate\Support\Carbon::parse($job['dernier'])->timezone(config('app.timezone'))->format('d/m H:i').' ('.\Illuminate\Support\Carbon::parse($job['dernier'])->diffForHumans().')' : '-' }}</td>
+                                    <td class="whitespace-nowrap px-4 py-3">{{ $job['prochain'] ? \Illuminate\Support\Carbon::parse($job['prochain'])->timezone(config('app.timezone'))->format('d/m H:i') : '-' }}</td>
+                                    <td class="px-4 py-3 text-graphite-600">{{ $job['cible'] ?? '-' }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
         @endif
     </section>
 

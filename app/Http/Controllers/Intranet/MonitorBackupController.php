@@ -17,6 +17,7 @@ class MonitorBackupController extends Controller
         return view('intranet.monitor.backups', [
             'intranet' => $report['backup'],
             'site' => $report['website_backup'],
+            'veeam' => $report['veeam'],
             'sql' => $sql->report(),
         ]);
     }

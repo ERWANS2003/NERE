@@ -103,6 +103,28 @@ L'archive `site_AAAAMMJJ_HHmmss.zip` contient la base `nere_website_db`, `storag
 les mêmes étapes que ci-dessous, avec le dossier et la base du site. Après une modification
 de `Sauvegarder-Intranet.ps1`, recopiez-le sur le serveur web.
 
+## Jobs Veeam (OUA-NM-SQL)
+
+Veeam Backup & Replication, installé sur `OUA-NM-SQL` (192.168.10.203), sauvegarde les machines
+virtuelles de Ouaga (intranet, site, serveur de fichiers, SQL) et les lecteurs partagés.
+Chaque heure (à h15), `intranet:etat-veeam` lit l'état des jobs par l'API REST de Veeam
+(`https://OUA-NM-SQL.neremining.com:9419`) avec un compte en lecture seule, et l'affiche dans
+**Supervision réseau > Sauvegardes**. **Santé du serveur** alerte si un job actif est en échec,
+si un job planifié n'a pas tourné depuis 36 h, ou si Veeam ne répond plus.
+
+Le certificat de l'API est auto-signé (expire en 2036) : l'intranet ne reconnaît que lui, copié
+dans `storage\app\veeam-certificat.pem`. S'il est renouvelé, recopier le nouveau à cet endroit.
+
+Mise en place (une fois) :
+
+1. Sur `OUA-NM-SQL`, créer un compte Windows dédié (local, par exemple `veeam-lecture`), puis
+   dans la console Veeam, menu principal > **Users and Roles** > **Add**, lui donner le rôle
+   **Veeam Backup Viewer** (consultation seulement).
+2. Sur `OUA-NM-INTRANET`, dans PowerShell en administrateur, lancer
+   `scripts\sauvegarde\veeam\Configurer-Veeam.ps1` depuis le dossier de l'intranet, saisir le
+   compte (`OUA-NM-SQL\veeam-lecture`) et son mot de passe. Le script les écrit dans le `.env`
+   (après une copie de celui-ci), recharge la configuration et fait un premier relevé.
+
 ## Restauration
 
 Sur le serveur, en administrateur. L'opération remplace les données actuelles.

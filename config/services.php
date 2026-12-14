@@ -52,6 +52,17 @@ return [
         'jeton' => env('SAUVEGARDE_SITE_JETON', ''),
     ],
 
+    // Veeam Backup & Replication (OUA-NM-SQL), lu en lecture seule par intranet:etat-veeam.
+    'veeam' => [
+        'url' => env('VEEAM_URL', ''),
+        'utilisateur' => env('VEEAM_UTILISATEUR', ''),
+        'mot_de_passe' => env('VEEAM_MOT_DE_PASSE', ''),
+        // Certificat auto-signé de Veeam (PEM), seul reconnu pour la connexion.
+        'certificat' => env('VEEAM_CERTIFICAT', ''),
+        'version_api' => env('VEEAM_VERSION_API', '1.3-rev2'),
+        'alerte_heures' => (int) env('VEEAM_ALERTE_HEURES', 36),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
