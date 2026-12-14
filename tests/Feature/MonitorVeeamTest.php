@@ -27,7 +27,7 @@ function veeamJob(string $name, string $result, ?int $hoursAgo, string $type = '
 function configureVeeam(): void
 {
     config(['services.veeam' => [
-        'url' => 'https://veeam.test:9419', 'utilisateur' => 'lecture', 'mot_de_passe' => 'secret-test',
+        'jeton' => '', 'url' => 'https://veeam.test:9419', 'utilisateur' => 'lecture', 'mot_de_passe' => 'secret-test',
         'certificat' => '', 'version_api' => '1.3-rev2', 'alerte_heures' => 36,
     ]]);
 }
@@ -103,7 +103,7 @@ it('raises a health problem for a failed, late or unreachable Veeam', function (
 });
 
 it('stays quiet while no Veeam account is configured', function () {
-    config(['services.veeam.url' => '', 'services.veeam.utilisateur' => '']);
+    config(['services.veeam.url' => '', 'services.veeam.utilisateur' => '', 'services.veeam.jeton' => '']);
     Http::fake();
 
     $this->artisan('intranet:etat-veeam')->assertSuccessful();
@@ -112,5 +112,48 @@ it('stays quiet while no Veeam account is configured', function () {
     expect(app(SystemHealth::class)->problems())->not->toHaveKey('veeam');
     $this->actingAs(veeamItTechnician())
         ->get(route('intranet.monitor.backups'))
-        ->assertSee('Compte Veeam pas encore configuré');
+        ->assertSee('Veeam pas encore relié');
+});
+
+it('stores the Veeam job states sent by the Veeam server and shows them', function () {
+    config(['services.veeam.jeton' => 'jeton-veeam-test-0123456789abcdef', 'services.veeam.url' => '', 'services.veeam.utilisateur' => '']);
+    $job = fn (string $nom, string $type, string $resultat, ?int $heures, bool $planifie = true) => [
+        'nom' => $nom, 'type' => $type, 'statut' => $planifie ? 'Inactive' : 'Disabled', 'resultat' => $resultat,
+        'dernier' => $heures === null ? null : now()->subHours($heures)->toIso8601String(), 'prochain' => null,
+        'planifie' => $planifie, 'cible' => 'Depot '.$nom,
+    ];
+
+    // En attente du premier envoi : pas d'alerte.
+    expect(app(SystemHealth::class)->report()['veeam']['ok'])->toBeTrue();
+
+    $this->postJson(route('api.veeam'), ['jobs' => []])->assertForbidden();
+    $this->withToken('mauvais')->postJson(route('api.veeam'), ['jobs' => []])->assertForbidden();
+
+    $this->withToken('jeton-veeam-test-0123456789abcdef')
+        ->postJson(route('api.veeam'), ['jobs' => [
+            $job('Backup SQL SRV', 'Backup', 'Success', 15),
+            $job('Backup NERE', 'NasBackup', 'Success', 10),
+        ]])
+        ->assertOk()
+        ->assertJson(['ok' => true, 'jobs' => 2]);
+
+    expect(app(SystemHealth::class)->report()['veeam']['ok'])->toBeTrue();
+    $this->actingAs(veeamItTechnician())
+        ->get(route('intranet.monitor.backups'))
+        ->assertSeeInOrder(['Backup NERE', 'Fichiers', 'Backup SQL SRV', 'Machine virtuelle', 'Depot Backup SQL SRV']);
+
+    // Job planifié sans passage depuis plus de 36 h, ou en échec : alerte.
+    $this->withToken('jeton-veeam-test-0123456789abcdef')
+        ->postJson(route('api.veeam'), ['jobs' => [
+            $job('Vieux', 'Backup', 'Success', 50),
+            $job('Echoue', 'NasBackup', 'Failed', 2),
+            $job('Coupe', 'Backup', 'Failed', 500, planifie: false),
+        ]])
+        ->assertOk();
+    expect(app(SystemHealth::class)->report()['veeam']['alerts'])->toBe(['Echoue' => 'échec', 'Vieux' => 'en retard']);
+
+    // Plus d'envoi depuis plus de 3 h : alerte aussi.
+    $this->travel(4)->hours();
+    $this->withToken('jeton-veeam-test-0123456789abcdef')->postJson(route('api.veeam'), ['jobs' => 'pas une liste'])->assertUnprocessable();
+    expect(app(SystemHealth::class)->problems())->toHaveKey('veeam');
 });

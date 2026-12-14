@@ -20,7 +20,7 @@ class SystemHealth
     /** Écrit par intranet:etat-sauvegarde-site. */
     public const WEBSITE_BACKUP_STATUS_FILE = 'sauvegarde-site-statut.json';
 
-    /** Écrit par intranet:etat-veeam. */
+    /** Envoyé par OUA-NM-SQL (VeeamReportController) ou relevé par intranet:etat-veeam. */
     public const VEEAM_STATUS_FILE = 'veeam-statut.json';
 
     /**
@@ -43,7 +43,8 @@ class SystemHealth
 
         $veeamFile = storage_path('app/'.self::VEEAM_STATUS_FILE);
         $veeam = is_file($veeamFile) ? json_decode((string) file_get_contents($veeamFile), true) : null;
-        $veeamConfigured = filled(config('services.veeam.url')) && filled(config('services.veeam.utilisateur'));
+        $veeamConfigured = filled(config('services.veeam.jeton'))
+            || (filled(config('services.veeam.url')) && filled(config('services.veeam.utilisateur')));
 
         $diskFree = @disk_free_space(base_path());
         $diskTotal = @disk_total_space(base_path());
@@ -90,8 +91,8 @@ class SystemHealth
                 'configured' => $veeamConfigured,
                 'status' => $veeam,
                 'alerts' => $veeam ? self::veeamAlerts($veeam['jobs'] ?? []) : [],
-                'ok' => ! $veeamConfigured || ($veeam !== null
-                    && empty($veeam['erreur'])
+                // En attente du premier envoi : pas d'alerte ; ensuite, un état de plus de 3 h en déclenche une.
+                'ok' => ! $veeamConfigured || $veeam === null || (empty($veeam['erreur'])
                     && Carbon::parse($veeam['verifie_le'])->gt(now()->subHours(3))
                     && self::veeamAlerts($veeam['jobs'] ?? []) === []),
             ],
@@ -147,7 +148,7 @@ class SystemHealth
             ->reject(fn (array $job) => $job['statut'] === 'Disabled')
             ->mapWithKeys(fn (array $job) => [$job['nom'] => match (true) {
                 $job['resultat'] === 'Failed' => 'échec',
-                ! empty($job['prochain']) && (empty($job['dernier']) || Carbon::parse($job['dernier'])->lt($limite)) => 'en retard',
+                (! empty($job['prochain']) || ! empty($job['planifie'])) && (empty($job['dernier']) || Carbon::parse($job['dernier'])->lt($limite)) => 'en retard',
                 default => null,
             }])
             ->filter()

@@ -105,25 +105,30 @@ de `Sauvegarder-Intranet.ps1`, recopiez-le sur le serveur web.
 
 ## Jobs Veeam (OUA-NM-SQL)
 
-Veeam Backup & Replication, installé sur `OUA-NM-SQL` (192.168.10.203), sauvegarde les machines
-virtuelles de Ouaga (intranet, site, serveur de fichiers, SQL) et les lecteurs partagés.
-Chaque heure (à h15), `intranet:etat-veeam` lit l'état des jobs par l'API REST de Veeam
-(`https://OUA-NM-SQL.neremining.com:9419`) avec un compte en lecture seule, et l'affiche dans
-**Supervision réseau > Sauvegardes**. **Santé du serveur** alerte si un job actif est en échec,
-si un job planifié n'a pas tourné depuis 36 h, ou si Veeam ne répond plus.
+Veeam Backup & Replication 13 (édition **Community**, gratuite), installé sur `OUA-NM-SQL`
+(192.168.10.203), sauvegarde les machines virtuelles de Ouaga (intranet, site, serveur de
+fichiers, SQL) et les lecteurs partagés. L'édition Community n'ouvre pas l'API REST de Veeam
+(réponse « License restrictions apply ») : c'est `OUA-NM-SQL` qui envoie l'état de ses jobs.
 
-Le certificat de l'API est auto-signé (expire en 2036) : l'intranet ne reconnaît que lui, copié
-dans `storage\app\veeam-certificat.pem`. S'il est renouvelé, recopier le nouveau à cet endroit.
+Chaque heure (à h25), la tâche **NERE - Etat Veeam** (SYSTEM) de `OUA-NM-SQL` lance
+`C:\Scripts\Veeam\Envoyer-Etat-Veeam.ps1` avec PowerShell 7 (le module Veeam 13 l'exige). Le
+script lit les jobs avec le module PowerShell de Veeam et les envoie en HTTPS à l'intranet
+(`POST /api/veeam/etat`, protégé par le jeton `VEEAM_JETON` du `.env`). Le script n'accepte que
+le certificat de l'intranet, par son empreinte. Résultat du dernier envoi :
+`C:\Scripts\Veeam\etat-veeam.log`.
 
-Mise en place (une fois) :
+L'état s'affiche dans **Supervision réseau > Sauvegardes**. **Santé du serveur** alerte si un
+job actif est en échec, si un job planifié n'a pas tourné depuis 36 h, ou si `OUA-NM-SQL` n'a
+plus rien envoyé depuis 3 h.
 
-1. Sur `OUA-NM-SQL`, créer un compte Windows dédié (local, par exemple `veeam-lecture`), puis
-   dans la console Veeam, menu principal > **Users and Roles** > **Add**, lui donner le rôle
-   **Veeam Backup Viewer** (consultation seulement).
-2. Sur `OUA-NM-INTRANET`, dans PowerShell en administrateur, lancer
-   `scripts\sauvegarde\veeam\Configurer-Veeam.ps1` depuis le dossier de l'intranet, saisir le
-   compte (`OUA-NM-SQL\veeam-lecture`) et son mot de passe. Le script les écrit dans le `.env`
-   (après une copie de celui-ci), recharge la configuration et fait un premier relevé.
+Installation (une fois) : sur l'intranet, mettre un jeton aléatoire dans `VEEAM_JETON`
+(`php artisan config:cache`), puis copier `scripts\sauvegarde\veeam\Envoyer-Etat-Veeam.ps1` et
+`Installer-Etat-Veeam.ps1` sur `OUA-NM-SQL` et y lancer `Installer-Etat-Veeam.ps1` en
+administrateur (il demande le jeton). Installé le 14/12/2026.
+
+Avec une édition payante de Veeam, l'intranet peut aussi lire l'API REST lui-même
+(`intranet:etat-veeam`, compte « Veeam Backup Viewer » saisi avec
+`scripts\sauvegarde\veeam\Configurer-Veeam.ps1`).
 
 ## Restauration
 

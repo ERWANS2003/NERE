@@ -156,7 +156,7 @@
     @php
         $veeamStatus = $veeam['status'];
         $veeamJobs = collect($veeamStatus['jobs'] ?? []);
-        $veeamTypes = ['VSphereBackup' => 'VMware', 'HyperVBackup' => 'Hyper-V', 'FileBackup' => 'Fichiers', 'BackupCopy' => 'Copie', 'FileBackupCopy' => 'Copie de fichiers', 'WindowsAgentBackup' => 'Agent Windows', 'LinuxAgentBackup' => 'Agent Linux', 'VSphereReplica' => 'Réplica VMware'];
+        $veeamTypes = ['Backup' => 'Machine virtuelle', 'NasBackup' => 'Fichiers', 'VSphereBackup' => 'VMware', 'HyperVBackup' => 'Hyper-V', 'FileBackup' => 'Fichiers', 'BackupCopy' => 'Copie', 'FileBackupCopy' => 'Copie de fichiers', 'WindowsAgentBackup' => 'Agent Windows', 'LinuxAgentBackup' => 'Agent Linux', 'VSphereReplica' => 'Réplica VMware'];
         $veeamResultats = [
             'Success' => ['Réussi', 'bg-green-50 text-green-800', 'border-l-green-500'],
             'Warning' => ['Avertissement', 'bg-amber-50 text-amber-800', 'border-l-amber-500'],
@@ -172,14 +172,14 @@
             @endif
         </div>
         @if(! $veeam['configured'])
-            <p class="m-5 rounded-md bg-amber-50 p-3 text-sm text-amber-900">Compte Veeam pas encore configuré : l’état des jobs de OUA-NM-SQL s’affichera ici une fois le compte en lecture seule saisi sur ce serveur (voir la documentation des sauvegardes).</p>
+            <p class="m-5 rounded-md bg-amber-50 p-3 text-sm text-amber-900">Veeam pas encore relié : l’état des jobs de OUA-NM-SQL s’affichera ici une fois le script « Envoyer-Etat-Veeam » installé sur ce serveur (voir la documentation des sauvegardes).</p>
         @else
             @if(! empty($veeamStatus['erreur']))
                 <p class="mx-5 mt-4 rounded-md bg-red-50 p-2 text-sm text-red-800">Veeam n’a pas pu être interrogé : {{ $veeamStatus['erreur'] }}@if($veeamJobs->isNotEmpty()) Les jobs ci-dessous datent du dernier relevé réussi.@endif</p>
             @elseif($veeamStatus && \Illuminate\Support\Carbon::parse($veeamStatus['verifie_le'])->lt(now()->subHours(3)))
-                <p class="mx-5 mt-4 rounded-md bg-red-50 p-2 text-sm text-red-800">Plus de relevé depuis plus de 3 h : vérifiez les tâches planifiées de l’intranet.</p>
+                <p class="mx-5 mt-4 rounded-md bg-red-50 p-2 text-sm text-red-800">Plus d’état reçu depuis plus de 3 h : vérifiez la tâche « NERE - Etat Veeam » sur OUA-NM-SQL.</p>
             @elseif(! $veeamStatus)
-                <p class="px-5 py-6 text-sm text-graphite-600">Premier relevé en attente (toutes les heures, à h15).</p>
+                <p class="px-5 py-6 text-sm text-graphite-600">En attente du premier état envoyé par OUA-NM-SQL (toutes les heures).</p>
             @endif
             @if($veeamJobs->isNotEmpty())
                 <div class="overflow-x-auto">

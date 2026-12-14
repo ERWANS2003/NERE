@@ -52,8 +52,10 @@ return [
         'jeton' => env('SAUVEGARDE_SITE_JETON', ''),
     ],
 
-    // Veeam Backup & Replication (OUA-NM-SQL), lu en lecture seule par intranet:etat-veeam.
+    // Veeam Backup & Replication (OUA-NM-SQL). Édition Community : pas d'API REST, l'état des jobs
+    // est envoyé par OUA-NM-SQL avec ce jeton. L'API REST (intranet:etat-veeam) sert aux éditions payantes.
     'veeam' => [
+        'jeton' => env('VEEAM_JETON', ''),
         'url' => env('VEEAM_URL', ''),
         'utilisateur' => env('VEEAM_UTILISATEUR', ''),
         'mot_de_passe' => env('VEEAM_MOT_DE_PASSE', ''),
