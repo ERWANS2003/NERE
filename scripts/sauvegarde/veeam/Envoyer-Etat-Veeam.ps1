@@ -15,7 +15,8 @@ function Write-Journal([string]$texte) { "$(Get-Date -Format 'yyyy-MM-dd HH:mm:s
 
 try {
     Import-Module Veeam.Backup.PowerShell -WarningAction SilentlyContinue
-    Connect-VBRServer -Server localhost
+    # Connexion locale : SYSTEM ne connait pas le certificat de Veeam accepte par la console.
+    Connect-VBRServer -Server localhost -ForceAcceptTlsCertificate
     $jobs = @(foreach ($job in Get-VBRJob -WarningAction SilentlyContinue) {
         $session = $job.FindLastSession()
         $enCours = [bool]$job.IsRunning
@@ -48,12 +49,17 @@ using System.Net.Http;
 using System.Net.Security;
 public static class NereClientIntranet
 {
+    // Certificat recu et erreurs Windows, pour le journal en cas de refus.
+    public static string Vu = "";
     public static HttpClient Creer(string empreinte)
     {
         var gestionnaire = new HttpClientHandler();
         gestionnaire.ServerCertificateCustomValidationCallback = (message, certificat, chaine, erreurs) =>
-            erreurs == SslPolicyErrors.None
-            || (certificat != null && string.Equals(certificat.Thumbprint, empreinte, StringComparison.OrdinalIgnoreCase));
+        {
+            Vu = (certificat == null ? "aucun certificat" : certificat.Subject + " " + certificat.Thumbprint) + " (" + erreurs + ")";
+            return erreurs == SslPolicyErrors.None
+                || (certificat != null && string.Equals(certificat.Thumbprint, empreinte, StringComparison.OrdinalIgnoreCase));
+        };
         return new HttpClient(gestionnaire) { Timeout = TimeSpan.FromSeconds(60) };
     }
 }
@@ -67,6 +73,9 @@ public static class NereClientIntranet
     Write-Journal "OK : etat envoye ($($jobs.Count) jobs)"
     exit 0
 } catch {
-    Write-Journal "ERREUR : $($_.Exception.Message)"
+    $erreur = $_.Exception; $messages = @()
+    while ($erreur) { $messages += $erreur.Message; $erreur = $erreur.InnerException }
+    try { if ([NereClientIntranet]::Vu) { $messages += 'certificat recu : ' + [NereClientIntranet]::Vu } } catch { }
+    Write-Journal ("ERREUR : " + ($messages -join ' <- '))
     exit 1
 }
