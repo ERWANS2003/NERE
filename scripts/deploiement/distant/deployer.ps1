@@ -23,6 +23,17 @@ if ($r -ne 0) { throw 'sauvegarde en echec, arret : rien n''a ete modifie' }
 $ErrorActionPreference = 'Continue'
 git pull --ff-only origin main 2>&1 | Select-Object -Last 1
 "commit en production : " + (git log --oneline -1)
+
+# vendor est gitignore : git pull ne le met pas a jour. On applique composer.lock
+# pour que les mises a jour de dependances (securite) prennent effet. --no-dev car
+# les dependances de dev ne sont pas installees en production.
+$composer = 'C:\ProgramData\ComposerSetup\bin\composer.phar'
+$env:COMPOSER_NO_INTERACTION = '1'
+& C:\PHP\php.exe $composer install --no-dev --optimize-autoloader --prefer-dist 2>&1 |
+    Select-String 'Nothing to install|Package operations|Lock file operations|Installing|Upgrading|Downgrading|Removing|Generating|Problem|Your requirements|does not satisfy|Fatal' |
+    ForEach-Object { $_.Line.Trim() }
+if ($LASTEXITCODE -ne 0) { throw "composer install a echoue (code $LASTEXITCODE) : vendor peut etre incomplet, arret avant mise en production" }
+
 & C:\PHP\php.exe artisan migrate --force 2>&1 | Select-String 'details|Nothing|DONE|FAIL' | ForEach-Object { $_.Line.Trim() }
 
 $ErrorActionPreference = 'Stop'
