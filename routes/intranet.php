@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Intranet\AnalyticsController;
 use App\Http\Controllers\Intranet\AnnouncementController;
+use App\Http\Controllers\Intranet\BackupRestoreController;
 use App\Http\Controllers\Intranet\CalendarController;
 use App\Http\Controllers\Intranet\ChatController;
 use App\Http\Controllers\Intranet\ChatRoomController;
@@ -158,6 +159,11 @@ Route::middleware(['auth', 'active'])->prefix('intranet')->name('intranet.')->gr
         Route::get('/cartes/{map}/fond', [MonitorExtrasController::class, 'mapBackground'])->name('maps.background');
         Route::get('/rapports', [MonitorExtrasController::class, 'report'])->name('reports');
         Route::get('/sauvegardes', MonitorBackupController::class)->name('backups');
+        Route::middleware(['can:backups.restore', 'password.confirm'])->where(['cible' => 'intranet|site'])->group(function () {
+            Route::get('/sauvegardes/{cible}/restaurer', [BackupRestoreController::class, 'show'])->name('restore');
+            Route::post('/sauvegardes/{cible}/restaurer', [BackupRestoreController::class, 'store'])->name('restore.store')->middleware('throttle:5,10');
+            Route::delete('/sauvegardes/{cible}/restaurer', [BackupRestoreController::class, 'cancel'])->name('restore.cancel');
+        });
         Route::get('/decouverte', [MonitorExtrasController::class, 'discovery'])->name('discovery');
         Route::post('/decouverte', [MonitorExtrasController::class, 'startDiscovery'])->name('discovery.store')->middleware('can:monitor.manage');
         Route::get('/decouverte/{discovery}', [MonitorExtrasController::class, 'showDiscovery'])->name('discovery.show');

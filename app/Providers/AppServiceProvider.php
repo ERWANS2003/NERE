@@ -97,6 +97,9 @@ class AppServiceProvider extends ServiceProvider
             return $it !== null && $user->effectiveTechLevel($it) === User::HIGHEST_TECH_LEVEL;
         });
 
+        // Restaurer une sauvegarde remplace toutes les données : super administrateurs seulement.
+        Gate::define('backups.restore', fn (User $user): bool => (bool) $user->is_super_admin);
+
         Event::listen(NotificationSent::class, function (NotificationSent $event): void {
             if (! config('webpush.enabled')
                 || $event->channel !== 'database'

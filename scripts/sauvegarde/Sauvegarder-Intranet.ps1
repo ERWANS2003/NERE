@@ -60,6 +60,8 @@ try {
     $fichiers = Join-Path $App 'storage\app'
     Copy-Item $fichiers (Join-Path $travail 'storage-app') -Recurse
     Remove-Item (Join-Path $travail 'storage-app\sauvegarde-statut.json') -ErrorAction SilentlyContinue
+    # Demandes et etats de restauration : propres a ce serveur, a ne jamais remettre.
+    Remove-Item (Join-Path $travail 'storage-app\restauration') -Recurse -Force -ErrorAction SilentlyContinue
 
     $archive = Join-Path $Destination "${Prefixe}_$horodatage.zip"
     Compress-Archive -Path (Join-Path $travail '*') -DestinationPath $archive

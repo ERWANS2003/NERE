@@ -130,7 +130,44 @@ Avec une édition payante de Veeam, l'intranet peut aussi lire l'API REST lui-m�
 (`intranet:etat-veeam`, compte « Veeam Backup Viewer » saisi avec
 `scripts\sauvegarde\veeam\Configurer-Veeam.ps1`).
 
-## Restauration
+## Restauration depuis l'intranet
+
+Dans **Supervision réseau > Sauvegardes**, le bouton **Restaurer** de l'intranet ou du site web
+(super administrateurs seulement, mot de passe redemandé) ouvre une page où l'on choisit :
+
+- l'archive (les 14 dernières nuits, plus les sauvegardes de sécurité) ;
+- les éléments : base de données, fichiers déposés, `.env` (seulement s'il a été perdu ; l'actuel est
+  gardé en `.env.avant-restauration-<date>`) ;
+- une sauvegarde de sécurité de l'état actuel avant de restaurer (cochée par défaut ; si elle
+  échoue, rien n'est modifié).
+
+Il faut taper `RESTAURER` pour confirmer. L'application ne restaure rien elle-même (elle n'a pas
+accès à `C:\Backups`) : elle dépose une demande dans `storage\app\restauration`, exécutée par une
+tâche planifiée SYSTEM. Une demande non prise en charge en 30 minutes n'est plus exécutée ; tant
+qu'elle n'a pas démarré, elle peut être annulée. L'opération (`scripts\sauvegarde\Restaurer-Sauvegarde.ps1`) :
+extraction de l'archive, sauvegarde de sécurité, `artisan down`, `pg_restore --clean` en une seule
+transaction (en cas d'erreur la base reste intacte), remise de `storage\app`, `optimize`, `artisan up`.
+L'état et le journal s'affichent sur la page de restauration. La demande est notée dans le journal
+d'audit et dans `storage\logs` (le journal d'audit est dans la base : il revient à la date de l'archive).
+
+Installation (une fois) :
+
+- **Intranet** : sur OUA-NM-INTRANET, en administrateur :
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File C:\inetpub\wwwroot\itsm-nere-mining\scripts\sauvegarde\Installer-Restauration-Intranet.ps1
+  ```
+  Tâche **NERE - Restauration intranet** (SYSTEM, chaque minute), qui lance
+  `Traiter-Restauration-Intranet.ps1` depuis le dépôt.
+- **Site web** : copier `scripts\sauvegarde\Restaurer-Sauvegarde.ps1`,
+  `scripts\sauvegarde\site\Traiter-Restauration-Site.ps1` et `Installer-Restauration-Site.ps1` dans
+  un même dossier de OUA-NM-WEBSITE, puis y lancer `Installer-Restauration-Site.ps1` en
+  administrateur. Prérequis : `Installer-Etat-Site.ps1` déjà installé (même jeton) et
+  `C:\Scripts\Sauvegarde\Sauvegarder-Site.ps1` présent. Tâche **NERE - Restauration site**
+  (SYSTEM, toutes les 2 minutes) : elle envoie la liste des archives à l'intranet
+  (`POST /api/sauvegarde-site/restauration`) et reçoit la demande en attente. Journal :
+  `C:\Scripts\Sauvegarde\restauration-site.log`.
+
+## Restauration manuelle
 
 Sur le serveur, en administrateur. L'opération remplace les données actuelles.
 

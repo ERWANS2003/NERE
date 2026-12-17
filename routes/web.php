@@ -15,6 +15,7 @@ use App\Http\Controllers\Payroll\RubricController as PayrollRubricController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\VeeamReportController;
 use App\Http\Controllers\WebsiteBackupReportController;
+use App\Http\Controllers\WebsiteRestoreController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,12 @@ Route::post('/api/sauvegarde-site/etat', WebsiteBackupReportController::class)
     ->withoutMiddleware(PreventRequestForgery::class)
     ->middleware('throttle:30,1')
     ->name('api.website-backup');
+
+// Restauration du site web : OUA-NM-WEBSITE envoie ses archives et vient chercher la demande (jeton partagé).
+Route::post('/api/sauvegarde-site/restauration', WebsiteRestoreController::class)
+    ->withoutMiddleware(PreventRequestForgery::class)
+    ->middleware('throttle:30,1')
+    ->name('api.website-restore');
 
 // État des jobs Veeam, envoyé par OUA-NM-SQL (jeton partagé, sans session).
 Route::post('/api/veeam/etat', VeeamReportController::class)

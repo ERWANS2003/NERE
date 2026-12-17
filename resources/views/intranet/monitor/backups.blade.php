@@ -84,7 +84,10 @@
 
     {{-- Intranet --}}
     <section class="carte mb-6 border-l-4 {{ $intranet['ok'] ? 'border-l-green-500' : 'border-l-red-500' }} p-5">
-        <h2 class="flex items-center gap-2 font-semibold text-graphite-900"><x-icone nom="server" class="h-4 w-4 text-graphite-500" /> Sauvegarde de l’intranet</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="flex items-center gap-2 font-semibold text-graphite-900"><x-icone nom="server" class="h-4 w-4 text-graphite-500" /> Sauvegarde de l’intranet</h2>
+            @include('intranet.monitor.partials.restore-button', ['cible' => 'intranet'])
+        </div>
         <p class="mt-1 text-sm text-graphite-600">Chaque nuit à 2 h : base PostgreSQL, fichiers déposés et configuration, gardés 14 jours.</p>
         @if($intranetStatus)
             <dl class="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
@@ -109,7 +112,10 @@
         $siteMuet = $siteEnvoi && \Illuminate\Support\Carbon::parse($siteStatus['verifie_le'])->lt(now()->subHours(3));
     @endphp
     <section id="site" class="carte mb-6 border-l-4 {{ ! $siteRecu && ! $siteEnvoi ? 'border-l-amber-500' : ($site['ok'] && ! $siteMuet ? 'border-l-green-500' : 'border-l-red-500') }} p-5">
-        <h2 class="flex items-center gap-2 font-semibold text-graphite-900"><x-icone nom="building-2" class="h-4 w-4 text-graphite-500" /> Sauvegarde du site web</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="flex items-center gap-2 font-semibold text-graphite-900"><x-icone nom="building-2" class="h-4 w-4 text-graphite-500" /> Sauvegarde du site web</h2>
+            @include('intranet.monitor.partials.restore-button', ['cible' => 'site'])
+        </div>
         @if($siteEnvoi)
             <p class="mt-1 text-sm text-graphite-600">Chaque nuit à 2 h 30 sur OUA-NM-WEBSITE. Le serveur du site envoie son état toutes les heures.</p>
             <dl class="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
