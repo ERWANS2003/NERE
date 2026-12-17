@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Intranet;
 
-use App\Enums\DepartmentRole;
 use App\Enums\TicketCategory;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
@@ -48,6 +47,18 @@ class TicketController extends Controller
             $query->where('status', $request->string('status')->toString());
         }
 
+        if ($request->filled('priority') && TicketPriority::tryFrom($request->string('priority')->toString())) {
+            $query->where('priority', $request->string('priority')->toString());
+        }
+
+        if ($isAgent) {
+            match ($request->string('assignee')->toString()) {
+                'me' => $query->where('assignee_id', $user->id),
+                'none' => $query->whereNull('assignee_id'),
+                default => null,
+            };
+        }
+
         if ($request->filled('search')) {
             $search = trim($request->string('search')->toString());
             // whereLike : insensible a la casse sur PostgreSQL (ilike), comme en SQLite.
@@ -63,6 +74,8 @@ class TicketController extends Controller
             'isAgent' => $isAgent,
             'canDelete' => $user->is_super_admin || $user->canManageDepartment($department->id),
             'statuses' => TicketStatus::options(),
+            'priorities' => TicketPriority::options(),
+            'filtered' => collect($request->only(['search', 'status', 'priority', 'assignee']))->filter(fn ($value) => filled($value))->isNotEmpty(),
         ]);
     }
 

@@ -835,3 +835,74 @@ it('lets only the IT director delete a ticket with its attachments', function ()
     expect(Ticket::count())->toBe(0)->and(TicketAttachment::count())->toBe(0);
     Storage::disk('local')->assertMissing($attachment->path);
 });
+
+it('filters the ticket queue by priority and assignee for agents', function () {
+    $it = departementIt();
+    $technician = User::factory()->withRole($it, DepartmentRole::Technician, 1)->create();
+    $colleague = User::factory()->withRole($it, DepartmentRole::Technician, 1)->create();
+    $mine = ticketAffectation($it, $technician);
+    $theirs = ticketAffectation($it, $colleague);
+    $unassigned = ticketAffectation($it);
+    $urgent = ticketAffectation($it, $colleague);
+    $urgent->update(['priority' => 'urgent']);
+
+    $this->actingAs($technician);
+
+    $this->get(route('intranet.tickets.index', ['assignee' => 'me']))
+        ->assertOk()
+        ->assertSee($mine->number)
+        ->assertDontSee($theirs->number)
+        ->assertDontSee($unassigned->number);
+
+    $this->get(route('intranet.tickets.index', ['assignee' => 'none']))
+        ->assertSee($unassigned->number)
+        ->assertDontSee($mine->number)
+        ->assertDontSee($theirs->number);
+
+    $this->get(route('intranet.tickets.index', ['priority' => 'urgent']))
+        ->assertSee($urgent->number)
+        ->assertDontSee($mine->number);
+
+    $this->get(route('intranet.tickets.index', ['priority' => 'inconnue', 'assignee' => 'autre']))
+        ->assertSee($mine->number)
+        ->assertSee($theirs->number)
+        ->assertSee($unassigned->number);
+});
+
+it('shows the assignee filter to agents only', function () {
+    $it = departementIt();
+    $technician = User::factory()->withRole($it, DepartmentRole::Technician, 1)->create();
+    $requester = User::factory()->create();
+
+    $this->actingAs($technician)->get(route('intranet.tickets.index'))
+        ->assertSee('name="priority"', false)
+        ->assertSee('name="assignee"', false);
+
+    $this->actingAs($requester)->get(route('intranet.tickets.index'))
+        ->assertSee('name="priority"', false)
+        ->assertDontSee('name="assignee"', false);
+});
+
+it('ignores the assignee filter for requesters', function () {
+    $it = departementIt();
+    $requester = User::factory()->create();
+    $ticket = ticketAffectation($it);
+    $ticket->update(['requester_id' => $requester->id]);
+
+    $this->actingAs($requester)
+        ->get(route('intranet.tickets.index', ['assignee' => 'me']))
+        ->assertSee($ticket->number);
+});
+
+it('offers to clear the filters when they match no ticket', function () {
+    departementIt();
+    $requester = User::factory()->create();
+
+    $this->actingAs($requester)->get(route('intranet.tickets.index'))
+        ->assertSee('Les nouveaux tickets créés apparaîtront ici.')
+        ->assertDontSee('Effacer les filtres');
+
+    $this->get(route('intranet.tickets.index', ['search' => 'introuvable']))
+        ->assertSee('Aucun ticket ne correspond à ces filtres.')
+        ->assertSee('Effacer les filtres');
+});

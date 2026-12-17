@@ -21,20 +21,38 @@
         </x-slot:actions>
     </x-intranet.page-header>
 
-    <x-intranet.filters as-form label="Filtrer les tickets" data-tour="tickets-filtres" data-live-search class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_220px_auto]">
+    <x-intranet.filters as-form label="Filtrer les tickets" data-tour="tickets-filtres" data-live-search @class([
+        'mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2',
+        'lg:grid-cols-[1fr_180px_170px_180px_auto]' => $isAgent,
+        'lg:grid-cols-[1fr_180px_170px_auto]' => ! $isAgent,
+    ])>
         <input
             type="search"
             name="search"
             value="{{ request('search') }}"
             placeholder="Référence ou sujet"
-            class="rounded-lg border border-graphite-300 px-3 py-2 text-sm"
+            aria-label="Rechercher par référence ou sujet"
+            class="rounded-lg border border-graphite-300 px-3 py-2 text-sm sm:col-span-2 lg:col-span-1"
         >
-        <select name="status" class="rounded-lg border border-graphite-300 px-3 py-2 text-sm">
+        <select name="status" aria-label="Statut" class="rounded-lg border border-graphite-300 px-3 py-2 text-sm">
             <option value="">Tous les statuts</option>
             @foreach($statuses as $value => $label)
                 <option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>
             @endforeach
         </select>
+        <select name="priority" aria-label="Priorité" class="rounded-lg border border-graphite-300 px-3 py-2 text-sm">
+            <option value="">Toutes priorités</option>
+            @foreach($priorities as $value => $label)
+                <option value="{{ $value }}" @selected(request('priority') === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+        @if($isAgent)
+            <select name="assignee" aria-label="Responsable" class="rounded-lg border border-graphite-300 px-3 py-2 text-sm">
+                <option value="">Tous les responsables</option>
+                <option value="me" @selected(request('assignee') === 'me')>Mes tickets</option>
+                <option value="none" @selected(request('assignee') === 'none')>Non attribués</option>
+            </select>
+        @endif
         <x-button type="submit" variant="secondary">Filtrer</x-button>
     </x-intranet.filters>
 
@@ -89,7 +107,12 @@
             <div class="p-12 text-center">
                 <x-illustration nom="no-records" class="mx-auto mb-4 h-40 w-auto" />
                 <h2 class="font-semibold text-graphite-800">Aucun ticket trouvé</h2>
-                <p class="mt-1 text-sm text-graphite-600">Les nouveaux tickets créés apparaîtront ici.</p>
+                @if($filtered)
+                    <p class="mt-1 text-sm text-graphite-600">Aucun ticket ne correspond à ces filtres.</p>
+                    <a href="{{ route('intranet.tickets.index') }}" class="mt-4 inline-block text-sm font-semibold text-nere-700 hover:underline">Effacer les filtres</a>
+                @else
+                    <p class="mt-1 text-sm text-graphite-600">Les nouveaux tickets créés apparaîtront ici.</p>
+                @endif
             </div>
         @endif
     </x-intranet.table>
