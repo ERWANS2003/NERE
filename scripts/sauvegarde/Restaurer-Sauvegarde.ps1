@@ -113,8 +113,14 @@ try {
     Ecrire 'Reconstruction des caches'
     $r = Lancer $Php @($artisan, 'optimize:clear')
     if ($r.Code -ne 0) { throw "artisan optimize:clear a echoue : $($r.Sortie)" }
-    $r = Lancer $Php @($artisan, 'optimize')
-    if ($r.Code -ne 0) { throw "artisan optimize a echoue : $($r.Sortie)" }
+    # IIS peut tenir bootstrap\cache\services.php verrouille un instant : on reessaie.
+    for ($essai = 1; $essai -le 3; $essai++) {
+        Remove-Item (Join-Path $App 'bootstrap\cache\*.tmp') -ErrorAction SilentlyContinue
+        $r = Lancer $Php @($artisan, 'optimize')
+        if ($r.Code -eq 0) { break }
+        Start-Sleep -Seconds 5
+    }
+    if ($r.Code -ne 0) { throw "artisan optimize a echoue (le site peut repondre 500, relancer '$Php $artisan optimize') : $($r.Sortie)" }
 
     Ecrire 'Restauration terminee'
     $code = 0
