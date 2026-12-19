@@ -27,6 +27,8 @@ export function initGlobalSearch() {
         // Données de recherche (à charger depuis l'API)
         searchData: [],
         fuse: null,
+        loading: false,
+        loadError: false,
         
         init() {
             // Raccourci clavier Cmd+K / Ctrl+K
@@ -41,38 +43,38 @@ export function initGlobalSearch() {
                     this.close();
                 }
             });
-            
-            // Charger les données de recherche
-            this.loadSearchData();
         },
         
+        // Appelé à l'ouverture : l'index n'est téléchargé que si on s'en sert.
         async loadSearchData() {
+            if (this.fuse || this.loading) return;
+
+            this.loading = true;
+            this.loadError = false;
+
             try {
-                const response = await fetch('/api/search/data');
-                const data = await response.json();
-                this.searchData = data;
+                const response = await fetch('/api/search/data', { headers: { Accept: 'application/json' } });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                this.searchData = await response.json();
                 
                 const { default: Fuse } = await import('fuse.js');
                 this.fuse = new Fuse(this.searchData, this.fuseOptions);
+                this.search();
             } catch (error) {
+                this.loadError = true;
                 console.error('Erreur chargement données recherche:', error);
+            } finally {
+                this.loading = false;
             }
         },
         
         toggle() {
-            this.isOpen = !this.isOpen;
-            if (this.isOpen) {
-                this.$nextTick(() => {
-                    this.$refs.searchInput?.focus();
-                });
-            }
+            this.isOpen ? this.close() : this.open();
         },
         
         open() {
             this.isOpen = true;
-            this.$nextTick(() => {
-                this.$refs.searchInput?.focus();
-            });
+            this.loadSearchData();
         },
         
         close() {
@@ -88,10 +90,7 @@ export function initGlobalSearch() {
                 return;
             }
             
-            if (!this.fuse) {
-                console.warn('Fuse.js non initialisé');
-                return;
-            }
+            if (!this.fuse) return;
             
             // Recherche avec Fuse.js (20 résultats max pour garder le modal lisible)
             const fuseResults = this.fuse.search(this.query, { limit: 20 });
@@ -145,13 +144,19 @@ export function initGlobalSearch() {
         selectNext() {
             if (this.selectedIndex < this.results.length - 1) {
                 this.selectedIndex++;
+                this.showSelected();
             }
         },
         
         selectPrevious() {
             if (this.selectedIndex > 0) {
                 this.selectedIndex--;
+                this.showSelected();
             }
+        },
+
+        showSelected() {
+            document.getElementById(`search-result-${this.selectedIndex}`)?.scrollIntoView({ block: 'nearest' });
         },
         
         selectResult() {

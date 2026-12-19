@@ -20,8 +20,9 @@ class SearchController extends Controller
      *
      * Renvoie l'ensemble des entités consultables sous une forme homogène :
      * le filtrage fuzzy est fait côté client par Fuse.js. Volume raisonnable
-     * pour un intranet (quelques centaines d'entrées), chargé une seule fois
-     * à l'ouverture de la page.
+     * pour un intranet (quelques centaines d'entrées), chargé à la première
+     * ouverture du modal. Seules les colonnes utiles sont lues : le texte
+     * complet des articles ne sert pas ici.
      *
      * @return JsonResponse<list<array{id:string,type:string,title:string,description:string,url:string,tags:string}>>
      */
@@ -107,7 +108,7 @@ class SearchController extends Controller
         });
 
         // Articles publiés de la base de connaissances
-        KnowledgeArticle::published()->get()->each(function (KnowledgeArticle $article) use ($resultats) {
+        KnowledgeArticle::published()->get(['id', 'title', 'slug', 'summary', 'keywords', 'category'])->each(function (KnowledgeArticle $article) use ($resultats) {
             $resultats->push([
                 'id' => 'knowledge-article-'.$article->id,
                 'type' => 'page',
